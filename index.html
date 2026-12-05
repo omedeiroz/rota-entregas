@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ee4d2d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rota de entregas</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--or:#ee4d2d;--ink:#1b1714;--mut:#6b625b;--ln:#ece6e1;--card:#fff6f2;--ok:#1d7a4a;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;font:16px/1.45 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+button,a.b{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:2px solid var(--or);background:#fff;color:var(--or);padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.p,a.b.p{background:var(--or);color:#fff}
+#app{display:flex;flex-direction:column;height:100dvh}
+header{background:var(--or);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+header h1{margin:0;font-size:20px;font-weight:800}
+.st{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}
+.bar{height:6px;background:rgba(255,255,255,.3);border-radius:6px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;width:0;transition:width .4s}
+.seg{display:flex;margin-top:8px;background:rgba(0,0,0,.18);border-radius:12px;padding:3px}
+.seg button{flex:1;border:0;color:#fff;background:transparent;min-height:38px;font-size:14px}.seg button.on{background:#fff;color:var(--or)}
+.ib{border-color:#fff;color:#fff;background:transparent;min-height:38px;padding:4px 10px;font-size:14px}
+#mapw{position:relative;flex:1 1 50%;min-height:200px}
+#map{position:absolute;inset:0}
+.fab{position:absolute;right:10px;z-index:500;width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--ln);color:var(--ink);font-size:20px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#bLoc{bottom:66px}#bFit{bottom:10px}
+#msg{position:absolute;left:10px;right:70px;bottom:10px;z-index:500;background:rgba(27,23,20,.85);color:#fff;font-size:13px;padding:6px 10px;border-radius:10px;display:none}
+#sheet{flex:1 1 50%;overflow-y:auto;border-top:1px solid var(--ln);padding:0 12px calc(env(safe-area-inset-bottom) + 20px);background:var(--bg)}
+#sheet.big{flex-basis:75%}
+.grip{display:block;width:100%;border:0;min-height:22px;background:transparent;padding:6px 0}.grip::before{content:"";display:block;margin:auto;width:44px;height:5px;border-radius:5px;background:var(--ln)}
+.nx{background:var(--card);border:2px solid var(--or);border-radius:16px;padding:12px;margin:4px 0 12px}
+.nx h2{margin:0;font-size:20px;line-height:1.15}.k{color:var(--mut);font-size:14px}
+.ad{border-top:1px solid var(--ln);padding:8px 0 4px}.ad:first-of-type{border-top:0}
+.ad b{display:block;font-size:17px;line-height:1.3}
+.pk{display:flex;align-items:center;gap:10px;min-height:42px;font-variant-numeric:tabular-nums;font-size:15px}
+.pk input{width:24px;height:24px;accent-color:var(--or)}.pk.d span{text-decoration:line-through;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.row>*{flex:1 1 120px}
+.it{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}
+.n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--card);border:2px solid var(--or);color:var(--or);font-size:14px}
+.it.d .n{border-color:var(--ln);color:var(--mut)}.it.d .t{color:var(--mut)}
+.t{font-size:15px;line-height:1.3}.t small{display:block;color:var(--mut);font-size:13px}
+.it button{min-height:38px;padding:4px 10px;font-size:14px}
+h3{font-size:17px;margin:16px 0 4px}
+#q{width:100%;font:inherit;font-size:16px;min-height:44px;border:2px solid var(--ln);border-radius:12px;padding:8px 12px;margin-top:4px}
+.done-all{margin:16px 0;text-align:center;font-size:20px;font-weight:800;color:var(--ok)}
+.pin{width:30px;height:30px;border-radius:50%;background:var(--or);color:#fff;border:2px solid #fff;display:grid;place-items:center;font:800 13px Archivo,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pin.nx1{background:var(--ink);width:38px;height:38px;font-size:15px}
+.pin.dn{background:#9b928b;width:20px;height:20px;font-size:0}
+.pin.far{background:#fff;color:var(--or);border-color:var(--or)}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
+.leaflet-popup-content{margin:10px 12px;font:15px/1.35 Archivo,sans-serif;min-width:200px}
+.leaflet-popup-content .row>*{min-height:40px;font-size:14px}
+footer{color:var(--mut);font-size:13px;padding-top:16px}
+dialog{border:0;border-radius:16px;padding:16px;max-width:420px;width:92vw}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app">
+<header>
+ <div class="top"><h1>Rota de entregas</h1><button class="ib" id="bImp">Nova planilha</button></div>
+ <div class="st"><span id="sPk">–</span><span id="sSt">–</span><span id="sKm">–</span></div>
+ <div class="bar"><i id="pb"></i></div>
+ <div class="seg"><button id="mS" class="on">Ordem Shopee</button><button id="mO">Otimizada</button></div>
+</header>
+<div id="mapw"><div id="map"></div>
+ <button class="fab" id="bLoc" aria-label="Minha localização">◎</button>
+ <button class="fab" id="bFit" aria-label="Ver todas">⤢</button>
+ <div id="msg"></div>
+</div>
+<div id="sheet">
+ <button class="grip" id="grip" aria-label="Expandir lista"></button>
+ <div id="next"></div>
+ <div class="row"><a class="b" id="gm9" href="#" target="_blank" rel="noopener">Próximas paradas no Google Maps</a></div>
+ <p class="k" id="note"></p>
+ <input id="q" type="search" placeholder="Buscar por rua ou código BR…">
+ <h3 id="hP">Próximas</h3><div id="pend"></div>
+ <h3 id="hD">Entregues</h3><div id="done"></div>
+ <footer>Rota pelas ruas calculada pelo OSRM (OpenStreetMap). Progresso salvo neste aparelho.<br><span id="src"></span>
+  <div class="row" style="margin-top:10px"><button id="rst">Zerar progresso</button></div></footer>
+</div>
+</div>
+<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const DEFAULT={name:'nenhuma',rows:[]};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=6371,rad=x=>x*Math.PI/180;
+const dist=(a,b)=>{const dl=rad(b.lat-a.lat),dg=rad(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const msg=(t,ms=3500)=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>m.style.display='none',ms)};
+
+let DS=ls.get('rota-ds')||DEFAULT, stops, SM, shopee, KEY, st, me=null, O, roadKm=null;
+
+function load(ds){
+  DS=ds;KEY='rota-st-'+ds.name;
+  const by=new Map();
+  for(const [s,tn,end,bai,lat,lng] of ds.rows){const k=s||'E';if(!by.has(k))by.set(k,{id:String(k),lab:s?String(s):'+',pk:[]});by.get(k).pk.push({tn,end,bai,lat,lng})}
+  stops=[...by.values()];
+  for(const s of stops){s.lat=s.pk.reduce((a,p)=>a+p.lat,0)/s.pk.length;s.lng=s.pk.reduce((a,p)=>a+p.lng,0)/s.pk.length;
+    const g=new Map();for(const p of s.pk){if(!g.has(p.end))g.set(p.end,{end:p.end,bai:p.bai,lat:p.lat,lng:p.lng,tns:[]});g.get(p.end).tns.push(p.tn)}s.ads=[...g.values()]}
+  SM=new Map(stops.map(s=>[s.id,s]));
+  let sh=stops.filter(s=>s.id!=='E').sort((a,b)=>+a.id-+b.id);const ex=SM.get('E');
+  if(ex){let bi=0,bc=Infinity;for(let i=0;i<=sh.length;i++){const a=sh[i-1],b=sh[i];const c=(a?dist(a,ex):0)+(b?dist(ex,b):0)-(a&&b?dist(a,b):0);if(c<bc){bc=c;bi=i}}sh.splice(bi,0,ex)}
+  shopee=sh.map(s=>s.id);
+  st=Object.assign({mode:'S',dl:{},skip:[],opt:null},ls.get(KEY)||{});
+  $('src').textContent='Planilha: '+ds.name+' · '+ds.rows.length+' pacotes';
+  markers.clearLayers();mk={};fitAll();render();
+}
+const save=()=>ls.set(KEY,st);
+const isD=s=>s.pk.every(p=>st.dl[p.tn]);
+
+// ---------- ordering ----------
+function localOpt(pend,start){
+  let rest=[...pend],cur=start,path=[];
+  while(rest.length){let bi=0,bd=Infinity;rest.forEach((s,i)=>{const d=dist(cur,s);if(d<bd){bd=d;bi=i}});cur=rest.splice(bi,1)[0];path.push(cur)}
+  const P=[start,...path],n=P.length;let imp=true,g=0;
+  while(imp&&g++<60){imp=false;for(let i=1;i<n-1;i++)for(let k=i+1;k<n;k++){const a=P[i-1],b=P[i],c=P[k],d=P[k+1];
+    if(dist(a,c)+(d?dist(b,d):0)<dist(a,b)+(d?dist(c,d):0)-1e-9){P.splice(i,k-i+1,...P.slice(i,k+1).reverse());imp=true}}}
+  return P.slice(1);
+}
+function startPoint(){return me||(st.last&&SM.get(st.last))||null}
+function order(){
+  const base=shopee.map(id=>SM.get(id));let pend=base.filter(s=>!isD(s));
+  if(st.mode==='O'&&pend.length>1){
+    const ok=st.opt&&st.opt.filter(id=>SM.has(id)&&!isD(SM.get(id)));
+    if(ok&&ok.length===pend.length)pend=ok.map(id=>SM.get(id));
+    else{const sp=startPoint();pend=sp?localOpt(pend,sp):[pend[0],...localOpt(pend.slice(1),pend[0])]}
+  }
+  const sk=pend.filter(s=>st.skip.includes(s.id));pend=pend.filter(s=>!st.skip.includes(s.id)).concat(sk);
+  const pi=pend.findIndex(s=>s.id===st.pin);if(pi>0)pend.unshift(pend.splice(pi,1)[0]);
+  return {pend,done:base.filter(isD)};
+}
+// road-based optimisation with OSRM trip service
+async function optimizeRoads(){
+  const pend=shopee.map(id=>SM.get(id)).filter(s=>!isD(s));if(pend.length<2){st.opt=null;return}
+  const sp=startPoint();const pts=sp?[sp,...pend]:pend;
+  msg('Calculando melhor rota pelas ruas…',0);
+  try{
+    const c=pts.map(p=>`${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
+    const r=await fetch(`https://router.project-osrm.org/trip/v1/driving/${c}?source=first&roundtrip=false&overview=false`);
+    const j=await r.json();if(j.code!=='Ok')throw 0;
+    const idx=j.waypoints.map((w,i)=>[w.waypoint_index,i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    st.opt=idx.filter(i=>!(sp&&i===0)).map(i=>pts[i].id).filter(Boolean);
+    msg('Rota otimizada pelas ruas.');
+  }catch(e){st.opt=null;msg('Sem conexão com o roteador; usando otimização aproximada.')}
+}
+// ---------- map ----------
+const map=L.map('map',{zoomControl:false}).setView([-21.746,-43.348],15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const line=L.polyline([],{color:'#ee4d2d',weight:5,opacity:.75}).addTo(map);
+const markers=L.layerGroup().addTo(map);let mk={},meM=null;
+function fitAll(){if(stops&&stops.length)map.fitBounds(L.latLngBounds(stops.map(s=>[s.lat,s.lng])),{padding:[30,30]});else map.setView([-21.761,-43.35],13)}
+const gm=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=driving`;
+const wz=s=>`https://waze.com/ul?ll=${s.lat},${s.lng}&navigate=yes`;
+function popup(s){return `<b>Parada ${esc(s.lab)}</b> · ${s.pk.length} pac.<br>${s.ads.map(a=>esc(a.end)).join('<br>')}
+  <div class="row"><a class="b p" target="_blank" rel="noopener" href="${gm(s.ads[0])}">Google Maps</a><a class="b" target="_blank" rel="noopener" href="${wz(s.ads[0])}">Waze</a></div>
+  <div class="row">${isD(s)?`<button data-undo="${esc(s.id)}">Desfazer</button>`:`<button class="p" data-all="${esc(s.id)}">Entregue</button><button data-go="${esc(s.id)}">Ir agora</button>`}</div>`}
+function drawMap(){
+  const pos=new Map(O.pend.map((s,i)=>[s.id,i]));
+  for(const s of stops){
+    const i=pos.get(s.id),d=i===undefined;
+    const cls=d?'dn':i===0?'nx1':i<10?'':'far';
+    const html=`<div class="pin ${cls}">${d?'':i+1}</div>`,sz=d?20:i===0?38:30;
+    const icon=L.divIcon({html,className:'',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+    if(!mk[s.id]){mk[s.id]=L.marker([s.lat,s.lng]).addTo(markers);mk[s.id].on('click',()=>mk[s.id].setPopupContent(popup(s)))}
+    mk[s.id].setIcon(icon).setZIndexOffset(d?-1000:1000-(i||0)).bindPopup(popup(s));
+  }
+  roadLine();
+}
+let lineReq=0;
+async function roadLine(){
+  const sp=startPoint();const pts=(sp?[sp]:[]).concat(O.pend.slice(0,24));
+  line.setLatLngs(pts.map(p=>[p.lat,p.lng]));roadKm=null;
+  if(pts.length<2)return;const id=++lineReq;
+  try{const c=pts.map(p=>`${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
+    const j=await (await fetch(`https://router.project-osrm.org/route/v1/driving/${c}?overview=full&geometries=geojson`)).json();
+    if(id!==lineReq||j.code!=='Ok')return;
+    line.setLatLngs(j.routes[0].geometry.coordinates.map(([x,y])=>[y,x]));
+  }catch(e){}
+}
+// ---------- GPS ----------
+let watching=false,follow=false;
+function startGPS(center){
+  if(!navigator.geolocation){msg('Este navegador não dá acesso ao GPS.');return}
+  follow=center;if(watching){if(me&&center)map.setView([me.lat,me.lng],17);return}
+  watching=true;msg('Procurando sua localização…',0);
+  navigator.geolocation.watchPosition(p=>{
+    const first=!me;me={lat:p.coords.latitude,lng:p.coords.longitude,id:null};
+    if(!meM)meM=L.marker([me.lat,me.lng],{icon:L.divIcon({html:'<div class="me"></div>',className:'',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000}).addTo(map);
+    meM.setLatLng([me.lat,me.lng]);if(first){msg('Localização encontrada.');if(follow)map.setView([me.lat,me.lng],17);render()}
+  },e=>{watching=false;msg('Não consegui o GPS. Libere a localização para este site.')},{enableHighAccuracy:true,maximumAge:10000});
+}
+// ---------- UI ----------
+function addrHTML(s){return s.ads.map(a=>`<div class="ad"><b>${esc(a.end)}</b><span class="k">${esc(a.bai)}</span>
+  ${a.tns.map(t=>`<label class="pk ${st.dl[t]?'d':''}"><input type="checkbox" data-tn="${esc(t)}" ${st.dl[t]?'checked':''}><span>${esc(t)}</span></label>`).join('')}
+  <div class="row"><a class="b p" target="_blank" rel="noopener" href="${gm(a)}">Google Maps</a><a class="b" target="_blank" rel="noopener" href="${wz(a)}">Waze</a></div></div>`).join('')}
+function render(){
+  O=order();const q=$('q').value.trim().toLowerCase();
+  const tot=DS.rows.length,dn=DS.rows.filter(r=>st.dl[r[1]]).length;
+  $('sPk').textContent=`${dn}/${tot} pacotes`;$('sSt').textContent=`${O.done.length}/${stops.length} paradas`;
+  const sp=startPoint();let km=0;const P=(sp?[sp]:[]).concat(O.pend);for(let i=1;i<P.length;i++)km+=dist(P[i-1],P[i]);
+  $('sKm').textContent=`≈ ${(km*1.3).toFixed(1).replace('.',',')} km`;
+  $('pb').style.width=(tot?dn/tot*100:0)+'%';
+  $('mS').classList.toggle('on',st.mode==='S');$('mO').classList.toggle('on',st.mode==='O');
+  if(!DS.rows.length){$('next').innerHTML='<div class="nx"><h2>Carregue a planilha do dia</h2><p class="k">Toque abaixo e escolha o arquivo .xlsx da Shopee. Os endereços ficam só neste celular.</p><div class="row"><button class="p" onclick="document.getElementById(\'file\').click()">Escolher planilha</button></div></div>';$('pend').innerHTML=$('done').innerHTML='';$('gm9').style.display='none';drawMap();return}
+  const s=O.pend[0];
+  $('next').innerHTML=!s?'<div class="done-all">Todas as entregas feitas.</div>':`<div class="nx"><span class="k">Próxima parada</span>
+    <h2>Parada ${esc(s.lab)} · ${s.pk.length} pacote${s.pk.length>1?'s':''}</h2>
+    ${sp?`<span class="k">≈ ${Math.round(dist(sp,s)*1300)} m ${me?'de você':'da última entrega'}</span>`:''}
+    ${addrHTML(s)}
+    <div class="row"><button class="p" data-all="${esc(s.id)}">Parada entregue</button><button data-skip="${esc(s.id)}">Pular p/ o fim</button><button data-fly="${esc(s.id)}">Ver no mapa</button></div></div>`;
+  const nine=O.pend.slice(0,10),g=$('gm9');
+  if(nine.length){const d=nine[nine.length-1],w=nine.slice(0,-1).map(x=>`${x.lat},${x.lng}`).join('|');
+    g.href=`https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}${w?`&waypoints=${encodeURIComponent(w)}`:''}&travelmode=driving`;
+    g.textContent=`Próximas ${nine.length} paradas no Google Maps`;g.style.display=''}else g.style.display='none';
+  $('note').textContent=st.mode==='O'?(st.opt?'Ordem otimizada pelas ruas'+(me?' a partir de onde você está.':'.'):'Ordem otimizada aproximada.'):'Seguindo a sequência da Shopee.';
+  const match=x=>!q||x.ads.some(a=>a.end.toLowerCase().includes(q)||a.tns.some(t=>t.toLowerCase().includes(q)));
+  const item=(x,i,d)=>`<div class="it ${d?'d':''}"><div class="n">${d?'✓':i+1}</div><div class="t">${x.ads.map(a=>esc(a.end)).join('<br>')}<small>Parada ${esc(x.lab)} · ${x.pk.length} pac. · ${esc(x.ads[0].bai)}</small></div>
+    ${d?`<button data-undo="${esc(x.id)}">Desfazer</button>`:`<button data-go="${esc(x.id)}">Ir agora</button>`}</div>`;
+  const PP=O.pend.map((x,i)=>[x,i]).filter(([x])=>match(x)),D=O.done.filter(match);
+  $('pend').innerHTML=PP.slice(s&&!q?1:0).map(([x,i])=>item(x,i,0)).join('')||'<p class="k">Nada aqui.</p>';
+  $('done').innerHTML=D.map(x=>item(x,0,1)).join('')||'<p class="k">Nenhuma ainda.</p>';
+  $('hP').textContent=`Próximas (${O.pend.length})`;$('hD').textContent=`Entregues (${O.done.length})`;
+  drawMap();save();
+}
+function deliver(id){const s=SM.get(id);s.pk.forEach(p=>st.dl[p.tn]=true);st.last=s.id;st.skip=st.skip.filter(x=>x!==id);if(st.pin===id)st.pin=null;map.closePopup();render();$('sheet').scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-all],[data-skip],[data-go],[data-undo],[data-fly]');if(!t)return;
+  const d=t.dataset;
+  if(d.all)deliver(d.all);
+  else if(d.skip){st.skip=st.skip.filter(x=>x!==d.skip).concat(d.skip);if(st.pin===d.skip)st.pin=null;render()}
+  else if(d.go){st.pin=d.go;st.skip=st.skip.filter(x=>x!==d.go);map.closePopup();render();$('sheet').scrollTo({top:0,behavior:'smooth'})}
+  else if(d.undo){SM.get(d.undo).pk.forEach(p=>delete st.dl[p.tn]);if(st.last===d.undo)st.last=null;map.closePopup();render()}
+  else if(d.fly){const s=SM.get(d.fly);map.setView([s.lat,s.lng],18);mk[s.id].openPopup()}
+});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.tn)return;st.dl[t.dataset.tn]=t.checked;
+  const s=stops.find(x=>x.pk.some(p=>p.tn===t.dataset.tn));if(isD(s)){st.last=s.id;if(st.pin===s.id)st.pin=null}render()});
+$('mS').onclick=()=>{st.mode='S';render()};
+$('mO').onclick=async()=>{st.mode='O';render();await optimizeRoads();render()};
+$('q').oninput=render;
+$('bLoc').onclick=()=>startGPS(true);
+$('bFit').onclick=fitAll;
+$('grip').onclick=()=>{$('sheet').classList.toggle('big');setTimeout(()=>map.invalidateSize(),50)};
+let armed=false;$('rst').onclick=e=>{if(!armed){armed=true;e.target.textContent='Toque de novo para confirmar';setTimeout(()=>{armed=false;e.target.textContent='Zerar progresso'},3000);return}
+  st={mode:st.mode,dl:{},skip:[],opt:null};armed=false;e.target.textContent='Zerar progresso';render()};
+// ---------- import a new Shopee sheet ----------
+$('bImp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const wb=XLSX.read(await f.arrayBuffer());const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    const pick=(r,...ks)=>{for(const k of Object.keys(r))if(ks.some(x=>k.toLowerCase().includes(x)))return r[k];return ''};
+    const out=rows.map(r=>[parseInt(pick(r,'stop'))||0,String(pick(r,'spx','tn')),String(pick(r,'address','endere')),String(pick(r,'bairro','neighbo')),
+      parseFloat(String(pick(r,'latitude')).replace(',','.')),parseFloat(String(pick(r,'longitude')).replace(',','.'))]).filter(r=>r[1]&&isFinite(r[4])&&isFinite(r[5]));
+    if(!out.length)throw 0;
+    const ds={name:f.name.replace(/\.[^.]+$/,''),rows:out};ls.set('rota-ds',ds);load(ds);msg(`${out.length} pacotes carregados.`);
+  }catch(err){msg('Não consegui ler essa planilha. Use o arquivo da Shopee (.xlsx).')}
+  e.target.value='';
+};
+load(DS);
+startGPS(false);
+}
+</script>
+</body></html>
