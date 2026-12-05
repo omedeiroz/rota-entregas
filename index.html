@@ -25,7 +25,7 @@ header h1{margin:0;font-size:20px;font-weight:800}
 #mapw{position:relative;flex:1 1 50%;min-height:200px}
 #map{position:absolute;inset:0}
 .fab{position:absolute;right:10px;z-index:500;width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--ln);color:var(--ink);font-size:20px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-#bN{bottom:122px}#bLoc{bottom:66px}#bFit{bottom:10px}#nArr{color:var(--or)}
+#bR{bottom:178px}#bN{bottom:122px}#bLoc{bottom:66px}#bFit{bottom:10px}#nArr{color:var(--or)}
 #msg{position:absolute;left:10px;right:70px;bottom:10px;z-index:500;background:rgba(27,23,20,.85);color:#fff;font-size:13px;padding:6px 10px;border-radius:10px;display:none}
 #sheet{flex:1 1 50%;overflow-y:auto;border-top:1px solid var(--ln);padding:0 12px calc(env(safe-area-inset-bottom) + 20px);background:var(--bg)}
 #sheet.big{flex-basis:75%}
@@ -65,6 +65,7 @@ dialog{border:0;border-radius:16px;padding:16px;max-width:420px;width:92vw}
 </header>
 <div id="mapw"><div id="map"></div>
  <button class="fab" id="bLoc" aria-label="Minha localização">◎</button>
+ <button class="fab" id="bR" aria-label="Mostrar ou esconder a linha da rota"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path id="rIc" d="M4 19c4-1 4-7 8-8s4-6 8-7" stroke="#ee4d2d"/><path id="rX" d="M4 4l16 16" stroke="#1b1714" style="display:none"/></svg></button>
  <button class="fab" id="bN" aria-label="Voltar o norte para cima"><svg id="nArr" width="26" height="26" viewBox="0 0 26 26" style="transition:transform .1s"><path d="M13 2 18 13H8z" fill="#ee4d2d"/><path d="M13 24 8 13h10z" fill="#9b928b"/></svg></button>
  <button class="fab" id="bFit" aria-label="Ver todas">⤢</button>
  <div id="msg"></div>
@@ -247,6 +248,9 @@ $('mO').onclick=async()=>{st.mode='O';render();await optimizeRoads();render()};
 $('q').oninput=render;
 $('bLoc').onclick=()=>startGPS(true);
 $('bFit').onclick=fitAll;
+let showLine=ls.get('rota-line')!==false;
+const applyLine=()=>{if(showLine)line.addTo(map);else map.removeLayer(line);$('rIc').setAttribute('stroke',showLine?'#ee4d2d':'#9b928b');$('rX').style.display=showLine?'none':'';ls.set('rota-line',showLine)};
+$('bR').onclick=()=>{showLine=!showLine;applyLine();msg(showLine?'Linha da rota ligada.':'Linha da rota desligada.',1500)};applyLine();
 $('bN').onclick=()=>map.setBearing(0);
 map.on('rotate',()=>{$('nArr').style.transform=`rotate(${-map.getBearing()}deg)`});
 $('grip').onclick=()=>{$('sheet').classList.toggle('big');setTimeout(()=>map.invalidateSize(),50)};
