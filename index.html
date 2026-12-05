@@ -25,7 +25,7 @@ header h1{margin:0;font-size:20px;font-weight:800}
 #mapw{position:relative;flex:1 1 50%;min-height:200px}
 #map{position:absolute;inset:0}
 .fab{position:absolute;right:10px;z-index:500;width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--ln);color:var(--ink);font-size:20px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-#bLoc{bottom:66px}#bFit{bottom:10px}
+#bN{bottom:122px}#bLoc{bottom:66px}#bFit{bottom:10px}#nArr{color:var(--or)}
 #msg{position:absolute;left:10px;right:70px;bottom:10px;z-index:500;background:rgba(27,23,20,.85);color:#fff;font-size:13px;padding:6px 10px;border-radius:10px;display:none}
 #sheet{flex:1 1 50%;overflow-y:auto;border-top:1px solid var(--ln);padding:0 12px calc(env(safe-area-inset-bottom) + 20px);background:var(--bg)}
 #sheet.big{flex-basis:75%}
@@ -65,6 +65,7 @@ dialog{border:0;border-radius:16px;padding:16px;max-width:420px;width:92vw}
 </header>
 <div id="mapw"><div id="map"></div>
  <button class="fab" id="bLoc" aria-label="Minha localização">◎</button>
+ <button class="fab" id="bN" aria-label="Voltar o norte para cima"><svg id="nArr" width="26" height="26" viewBox="0 0 26 26" style="transition:transform .1s"><path d="M13 2 18 13H8z" fill="#ee4d2d"/><path d="M13 24 8 13h10z" fill="#9b928b"/></svg></button>
  <button class="fab" id="bFit" aria-label="Ver todas">⤢</button>
  <div id="msg"></div>
 </div>
@@ -83,6 +84,7 @@ dialog{border:0;border-radius:16px;padding:16px;max-width:420px;width:92vw}
 <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
@@ -150,7 +152,7 @@ async function optimizeRoads(){
   }catch(e){st.opt=null;msg('Sem conexão com o roteador; usando otimização aproximada.')}
 }
 // ---------- map ----------
-const map=L.map('map',{zoomControl:false}).setView([-21.746,-43.348],15);
+const map=L.map('map',{zoomControl:false,rotate:true,touchRotate:true,shiftKeyRotate:true,rotateControl:false,bearing:0}).setView([-21.746,-43.348],15);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 const line=L.polyline([],{color:'#ee4d2d',weight:5,opacity:.75}).addTo(map);
 const markers=L.layerGroup().addTo(map);let mk={},meM=null;
@@ -245,6 +247,8 @@ $('mO').onclick=async()=>{st.mode='O';render();await optimizeRoads();render()};
 $('q').oninput=render;
 $('bLoc').onclick=()=>startGPS(true);
 $('bFit').onclick=fitAll;
+$('bN').onclick=()=>map.setBearing(0);
+map.on('rotate',()=>{$('nArr').style.transform=`rotate(${-map.getBearing()}deg)`});
 $('grip').onclick=()=>{$('sheet').classList.toggle('big');setTimeout(()=>map.invalidateSize(),50)};
 let armed=false;$('rst').onclick=e=>{if(!armed){armed=true;e.target.textContent='Toque de novo para confirmar';setTimeout(()=>{armed=false;e.target.textContent='Zerar progresso'},3000);return}
   st={mode:st.mode,dl:{},skip:[],opt:null};armed=false;e.target.textContent='Zerar progresso';render()};
