@@ -134,6 +134,7 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
   </div>
   <div class="cardx">
    <div class="opt"><div><b>Recalcular sozinho</b><small>Na rota otimizada, refaz a ordem quando uma parada é entregue ou quando o carro sai do caminho.</small></div><button class="sw" id="swAuto" aria-label="Recalcular sozinho"></button></div>
+   <div class="opt"><div><b>Pulo máximo de números</b><small>Na rota otimizada, a próxima parada nunca passa deste tanto à frente do menor número que falta.</small></div><div class="seg" id="winSeg" style="margin:0;flex:none;box-shadow:none;background:var(--soft)"><button data-win="10">10</button><button data-win="20">20</button><button data-win="30">30</button></div></div>
    <div class="opt"><div><b>App de navegação</b><small>Usado pelo botão de seta no mapa.</small></div><div class="seg" style="margin:0;flex:none;box-shadow:none;background:var(--soft)"><button id="nGm">Maps</button><button id="nWz">Waze</button></div></div>
    <div class="opt"><div><b>Linha da rota no mapa</b><small>A faixa laranja que liga as paradas.</small></div><button class="sw" id="swLine" aria-label="Linha da rota"></button></div>
   </div>
@@ -194,7 +195,31 @@ const save=()=>ls.set(KEY,st);
 const isD=s=>s.pk.every(p=>st.dl[p.tn]);
 
 // ---------- ordering ----------
+// Route solver with a "number window": the next stop can be at most W positions ahead of the
+// lowest Shopee number still pending, so far-back packages in the car are not needed early.
+const rankOf=s=>{if(s.id!=='E')return +s.id;const i=shopee.indexOf('E');return i>0?+shopee[i-1]:0};
+function feasible(seq,W){let m=Infinity;const suf=new Array(seq.length);for(let i=seq.length-1;i>=0;i--){m=Math.min(m,seq[i]);suf[i]=m}
+  for(let i=0;i<seq.length;i++)if(seq[i]>suf[i]+W)return false;return true}
+function solve(start,pend,cost,W){
+  // indices: 0 = start, 1..n = pend
+  const n=pend.length,rk=[-1,...pend.map(rankOf)];let left=new Set(pend.map((_,i)=>i+1)),cur=0,path=[];
+  while(left.size){const minR=Math.min(...[...left].map(i=>rk[i]));let bi=-1,bc=Infinity;
+    for(const i of left)if(rk[i]<=minR+W){const c=cost(cur,i);if(c<bc){bc=c;bi=i}}
+    path.push(bi);left.delete(bi);cur=bi}
+  const len=p=>{let t=0,c=0;for(const i of p){t+=cost(c,i);c=i}return t};
+  const ok=p=>feasible(p.map(i=>rk[i]),W);
+  let best=len(path),imp=true,g=0;
+  while(imp&&g++<40){imp=false;
+    for(let i=0;i<n-1;i++)for(let k=i+1;k<n;k++){const q=path.slice(0,i).concat(path.slice(i,k+1).reverse(),path.slice(k+1));const L=len(q);if(L<best-1e-6&&ok(q)){path=q;best=L;imp=true}}
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const q=path.slice();const [x]=q.splice(i,1);q.splice(j,0,x);const L=len(q);if(L<best-1e-6&&ok(q)){path=q;best=L;imp=true}}
+  }
+  return path.map(i=>pend[i-1]);
+}
+let WIN=ls.get('rota-win')||20;
 function localOpt(pend,start){
+  const pts=[start,...pend];return solve(start,pend,(a,b)=>dist(pts[a],pts[b]),WIN);
+}
+function localOptOld(pend,start){
   let rest=[...pend],cur=start,path=[];
   while(rest.length){let bi=0,bd=Infinity;rest.forEach((s,i)=>{const d=dist(cur,s);if(d<bd){bd=d;bi=i}});cur=rest.splice(bi,1)[0];path.push(cur)}
   const P=[start,...path],n=P.length;let imp=true,g=0;
@@ -207,7 +232,7 @@ function order(){
   const base=shopee.map(id=>SM.get(id));let pend=base.filter(s=>!isD(s));
   if(st.mode==='O'&&pend.length>1){
     const ok=st.opt&&st.opt.filter(id=>SM.has(id)&&!isD(SM.get(id)));
-    if(ok&&ok.length===pend.length)pend=ok.map(id=>SM.get(id));
+    if(ok&&ok.length===pend.length&&feasible(ok.map(id=>rankOf(SM.get(id))),WIN))pend=ok.map(id=>SM.get(id));
     else{const sp=startPoint();pend=sp?localOpt(pend,sp):[pend[0],...localOpt(pend.slice(1),pend[0])]}
   }
   const sk=pend.filter(s=>st.skip.includes(s.id));pend=pend.filter(s=>!st.skip.includes(s.id)).concat(sk);
@@ -217,14 +242,14 @@ function order(){
 // road-based optimisation with OSRM trip service
 async function optimizeRoads(quiet){
   const pend=shopee.map(id=>SM.get(id)).filter(s=>!isD(s));if(pend.length<2){st.opt=null;return}
-  const sp=startPoint();const pts=sp?[sp,...pend]:pend;
+  const sp=startPoint()||pend[0];const list=sp===pend[0]?pend.slice(1):pend;const pts=[sp,...list];
   if(!quiet)msg('Calculando melhor rota pelas ruas…',0);
   try{
     const c=pts.map(p=>`${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
-    const r=await fetch(`https://router.project-osrm.org/trip/v1/driving/${c}?source=first&roundtrip=false&overview=false`);
-    const j=await r.json();if(j.code!=='Ok')throw 0;
-    const idx=j.waypoints.map((w,i)=>[w.waypoint_index,i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-    st.opt=idx.filter(i=>!(sp&&i===0)).map(i=>pts[i].id).filter(Boolean);
+    const j=await (await fetch(`https://router.project-osrm.org/table/v1/driving/${c}?annotations=duration`)).json();
+    if(j.code!=='Ok')throw 0;const D=j.durations;
+    const seq=solve(sp,list,(a,b)=>D[a][b]==null?dist(pts[a],pts[b])*120:D[a][b],WIN);
+    st.opt=(sp===pend[0]?[pend[0]]:[]).concat(seq).map(x=>x.id);
     if(!quiet)msg('Rota otimizada pelas ruas.');
   }catch(e){st.opt=null;if(!quiet)msg('Sem conexão com o roteador; usando otimização aproximada.')}
   lastRe=Date.now();
@@ -344,7 +369,7 @@ function render(){
   if(nine.length){const d=nine[nine.length-1],w=nine.slice(0,-1).map(x=>`${x.lat},${x.lng}`).join('|');
     g.href=`https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}${w?`&waypoints=${encodeURIComponent(w)}`:''}&travelmode=driving`;
     g.textContent=`Próximas ${nine.length} paradas no Google Maps`;g.style.display=''}else g.style.display='none';
-  $('note').textContent=st.mode==='O'?(st.opt?'Ordem otimizada pelas ruas'+(me?' a partir de onde você está.':'.'):'Ordem otimizada aproximada.'):'Seguindo a sequência da Shopee.';
+  $('note').textContent=st.mode==='O'?(st.opt?'Ordem otimizada pelas ruas':'Ordem otimizada aproximada')+`, sem pular mais de ${WIN} números${me?', a partir de onde você está':''}.`:'Seguindo a sequência da Shopee.';
   const match=x=>!q||x.ads.some(a=>a.end.toLowerCase().includes(q)||a.tns.some(t=>t.toLowerCase().includes(q)));
   const item=(x,i,d)=>`<div class="it ${d?'d':''}"><div class="ppn">${esc(x.lab)}</div><div class="t">${x.ads.map(a=>esc(a.end)).join('<br>')}<small>${d?'Entregue':`${i+1}ª na fila`} · ${x.pk.length} pac. · ${esc(x.ads[0].bai)}</small></div>
     ${d?`<button data-undo="${esc(x.id)}">Desfazer</button>`:`<button data-go="${esc(x.id)}">Ir agora</button>`}</div>`;
@@ -390,6 +415,8 @@ $('bFit').onclick=fitAll;
 let showLine=ls.get('rota-line')!==false;
 const applyLine=()=>{if(showLine)line.addTo(map);else map.removeLayer(line);$('swLine').classList.toggle('on',showLine);ls.set('rota-line',showLine)};
 $('swLine').onclick=()=>{showLine=!showLine;applyLine()};applyLine();
+const applyWin=()=>{for(const b of document.querySelectorAll('[data-win]'))b.classList.toggle('on',+b.dataset.win===WIN);ls.set('rota-win',WIN)};
+for(const b of document.querySelectorAll('[data-win]'))b.onclick=async()=>{WIN=+b.dataset.win;applyWin();st.opt=null;render();if(st.mode==='O'){await optimizeRoads(true);render()}};applyWin();
 let navApp=ls.get('rota-nav')||'gm';const applyNav=()=>{$('nGm').classList.toggle('on',navApp==='gm');$('nWz').classList.toggle('on',navApp==='wz');ls.set('rota-nav',navApp)};
 $('nGm').onclick=()=>{navApp='gm';applyNav();render()};$('nWz').onclick=()=>{navApp='wz';applyNav();render()};applyNav();
 let autoRe=ls.get('rota-auto')!==false;const applyAuto=()=>{$('swAuto').classList.toggle('on',autoRe);ls.set('rota-auto',autoRe)};
