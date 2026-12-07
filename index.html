@@ -1,16 +1,22 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ee4d2d">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rota">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Rota de entregas</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--or:#ee4d2d;--or2:#ff7a45;--ink:#1b1714;--mut:#6b625b;--ln:#ece6e1;--card:#fff6f2;--soft:#f7f3ef;--ok:#1d7a4a;--bg:#fff;--nav:64px;--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;font:16px/1.45 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--soft);overflow:hidden}
+html,body{margin:0;height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none;font:16px/1.45 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--soft);overflow:hidden}
 button,a.b{font:inherit;font-weight:700;min-height:46px;border-radius:14px;border:2px solid var(--or);background:#fff;color:var(--or);padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button.p,a.b.p{background:var(--or);color:#fff}button:active,a.b:active{transform:scale(.97)}
 .ghost{border-color:var(--ln);color:var(--ink);background:#fff}
@@ -488,6 +494,11 @@ $('bkSave').onclick=()=>{const data={hist:ls.get('rota-hist')||{}};const a=docum
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=`historico-entregas-${ymd(new Date())}.json`;a.click();msg('Cópia salva em Downloads.')};
 $('bkLoad').onclick=()=>$('bkFile').click();
 $('bkFile').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());const H=Object.assign(ls.get('rota-hist')||{},d.hist||{});ls.set('rota-hist',H);renderHist();msg('Histórico restaurado.')}catch(err){msg('Arquivo de cópia inválido.')}e.target.value=''};
+// no page zoom (pinch or double tap) outside the map
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>{if(!e.target.closest('#map'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('#map'))e.preventDefault()},{passive:false});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 load(DS);
 startGPS(false);
 geoCheck();
