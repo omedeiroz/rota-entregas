@@ -29,15 +29,50 @@ export function StopSheet({ order, start, onZoom }: { order: Order; start: LL | 
 function StopBody({ id, ai, order, start }: { id: string; ai?: number; order: Order; start: LL | null }) {
   const model = useStore((s) => s.model), st = useStore((s) => s.st), me = useStore((s) => s.me);
   const deliver = useStore((s) => s.deliver), undoStop = useStore((s) => s.undoStop), goNow = useStore((s) => s.goNow);
+  const deliverAddr = useStore((s) => s.deliverAddr), undoAddr = useStore((s) => s.undoAddr);
+  const togglePkg = useStore((s) => s.togglePkg), setSheet = useStore((s) => s.setSheet);
   const s = model.SM.get(id);
   if (!s) return null;
   const d = stopDone(s, st), pos = order.pend.findIndex((x) => x.id === id);
-  const far = start && dist(start, s) > 0.005 ? `≈ ${fmtD(dist(start, s))} ${me ? 'de você' : 'da última entrega'}` : '';
+  const fila = d ? ' · entregue' : pos === 0 ? ' · é a próxima' : pos > 0 ? ` · ${pos + 1}ª na fila` : '';
+  const farTo = (p: LL) => (start && dist(start, p) > 0.005 ? ` · ≈ ${fmtD(dist(start, p))} ${me ? 'de você' : 'da última entrega'}` : '');
+
+  // a dot was tapped: show only that address, the others of the stop become shortcuts
+  if (ai != null && s.ads[ai] && s.ads.length > 1) {
+    const a = s.ads[ai], ad = addrDone(a, st);
+    const others = s.ads.map((x, i) => [x, i] as const).filter(([, i]) => i !== ai);
+    return (
+      <div className="pp">
+        <div className="pph"><span className={'ppn' + (ad ? ' dn' : '')}>{s.lab}</span>
+          <div><b>{a.end}</b><small>Parada {s.lab} · endereço {ai + 1} de {s.ads.length}{fila}{farTo(a)}</small></div>
+        </div>
+        <p className="k" style={{ margin: '6px 0 0' }}>{a.bai}</p>
+        <Warn a={a} />
+        <div style={{ margin: '6px 0' }}>{a.tns.map((t) => (
+          <label key={t} className={'pk' + (st.dl[t] ? ' d' : '')}><input type="checkbox" checked={!!st.dl[t]} onChange={(e) => togglePkg(t, e.target.checked)} /><span>{t}</span></label>
+        ))}</div>
+        <div className="row" style={{ marginTop: 0 }}><a className="b p" target="_blank" rel="noopener" href={gmUrl(a)}>Google Maps</a><a className="b" target="_blank" rel="noopener" href={wzUrl(a)}>Waze</a></div>
+        {ad ? <button className="wide" onClick={() => undoAddr(id, ai)}>Desfazer este endereço</button>
+          : <button className="wide ghost" onClick={() => deliverAddr(id, ai)}>Entregue neste endereço</button>}
+        {!d && pos !== 0 && <button className="p wide" onClick={() => goNow(id)}>Ir para a parada {s.lab} agora</button>}
+        <h3 style={{ margin: '16px 0 6px' }}>Outros endereços da parada {s.lab}</h3>
+        <div className="pick" style={{ marginTop: 0 }}>
+          {others.map(([x, i]) => (
+            <button key={x.end} className="ghost" onClick={() => setSheet({ kind: 'stop', id, ai: i })}>
+              <span className={'ppn' + (addrDone(x, st) ? ' dn' : '')}>{s.lab}</span>
+              <span className="t">{x.end}<small>{addrDone(x, st) ? 'Entregue' : `${x.tns.length} pac.`}{x.flag ? ' · ⚠ conferir' : ''}</small></span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="pp">
       <div className="pph"><span className={'ppn' + (d ? ' dn' : '')}>{s.lab}</span>
         <div><b>Parada {s.lab}</b>
-          <small>{s.pk.length} pacote{s.pk.length > 1 ? 's' : ''}{d ? ' · entregue' : pos === 0 ? ' · é a próxima' : pos > 0 ? ` · ${pos + 1}ª na fila` : ''}{far ? ' · ' + far : ''}</small>
+          <small>{s.pk.length} pacote{s.pk.length > 1 ? 's' : ''}{fila}{farTo(s)}</small>
         </div>
       </div>
       <ul>
@@ -51,7 +86,7 @@ function StopBody({ id, ai, order, start }: { id: string; ai?: number; order: Or
       </ul>
       {d ? <button className="wide" onClick={() => undoStop(id)}>Desfazer entrega</button> : <>
         {pos !== 0 && <button className="p wide" onClick={() => goNow(id)}>Ir para esta agora</button>}
-        <button className="wide ghost" onClick={() => deliver(id)}>Marcar como entregue</button>
+        <button className="wide ghost" onClick={() => deliver(id)}>Marcar parada como entregue</button>
       </>}
     </div>
   );

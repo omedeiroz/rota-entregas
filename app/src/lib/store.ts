@@ -29,6 +29,8 @@ type S = {
   setSt: (fn: (st: RouteState) => RouteState) => void;
   deliver: (id: string) => void;
   undoStop: (id: string) => void;
+  deliverAddr: (id: string, ai: number) => void;
+  undoAddr: (id: string, ai: number) => void;
   togglePkg: (tn: string, on: boolean) => void;
   goNow: (id: string) => void;
   skip: (id: string) => void;
@@ -75,6 +77,25 @@ export const useStore = create<S>((set, get) => ({
     set({ sheet: null });
     say(`Parada ${s.lab} entregue.`, () => get().setSt(() => snap));
     get().autoRecalc('Rota recalculada a partir daqui.');
+  },
+  deliverAddr: (id, ai) => {
+    const { model, st, say } = get();
+    const s = model.SM.get(id); const a = s?.ads[ai]; if (!s || !a) return;
+    const snap = st; let fin = false;
+    get().setSt((st) => {
+      const dl = { ...st.dl };
+      for (const t of a.tns) dl[t] = dl[t] || Date.now();
+      const n: RouteState = { ...st, dl };
+      if (stopDone(s, n)) { fin = true; n.last = s.id; n.skip = st.skip.filter((x) => x !== id); if (n.pin === id) n.pin = null; }
+      return n;
+    });
+    set({ sheet: null });
+    say(fin ? `Parada ${s.lab} entregue.` : `${a.end} entregue.`, () => get().setSt(() => snap));
+    if (fin) get().autoRecalc('Rota recalculada a partir daqui.');
+  },
+  undoAddr: (id, ai) => {
+    const s = get().model.SM.get(id); const a = s?.ads[ai]; if (!s || !a) return;
+    get().setSt((st) => { const dl = { ...st.dl }; for (const t of a.tns) delete dl[t]; return { ...st, dl, last: st.last === id ? null : st.last }; });
   },
   undoStop: (id) => {
     const s = get().model.SM.get(id); if (!s) return;
