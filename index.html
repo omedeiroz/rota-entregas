@@ -80,6 +80,8 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
 .pp ul{list-style:none;margin:10px 0;padding:0}.pp li{padding:8px 0;border-top:1px solid var(--ln);font-size:16px;line-height:1.3}.pp li small{display:block;color:var(--mut);font-size:13px}.pp li .row{margin-top:6px}.pp li .row>*{min-height:40px;font-size:14px}.pp li.hl{background:var(--card);margin:0 -8px;padding:8px;border-radius:12px;border-top-color:transparent}.pp li.ok{color:var(--mut);text-decoration:line-through}
 .pph{display:flex;gap:12px;align-items:center;padding-right:44px}.pph small{display:block;color:var(--mut);font-size:13px;line-height:1.3}.pph b{font-size:18px}
 .wide{width:100%;margin-top:8px}
+.upd{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:3000;background:var(--ink);color:#fff;border-radius:16px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.upd[hidden]{display:none}.upd>div{flex:1}.upd b{display:block;font-size:15px}.upd small{display:block;font-size:13px;opacity:.8;line-height:1.3}.upd button{flex:none;min-height:42px}
 .pick{display:grid;gap:8px;margin:12px 0 4px}.pick button{justify-content:flex-start;text-align:left;gap:12px;padding:8px 10px;min-height:56px;font-weight:600;color:var(--ink)}
 .pick .t{font-size:15px}
 .wk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.wk b{font-size:16px;text-align:center}.wk button{width:46px;padding:0;flex:none}
@@ -145,7 +147,8 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
    <input type="file" id="bkFile" accept=".json" hidden>
   </div>
   <div class="cardx"><button class="ghost wide" id="rst" style="margin:0">Zerar progresso de hoje</button></div>
-  <p class="k" style="margin:4px">Mapa e rotas pelas ruas: OpenStreetMap e OSRM.</p>
+  <p class="k" style="margin:4px">Versão <span id="verL"></span> · Mapa e rotas pelas ruas: OpenStreetMap e OSRM.</p>
+  <button class="ghost wide" id="chkUpd">Procurar atualização</button>
  </section>
 </main>
 <nav>
@@ -155,6 +158,7 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
  <button data-tab="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
 </nav>
 </div>
+<div id="upd" class="upd" hidden><div><b>Nova versão disponível</b><small id="updN"></small></div><button class="p" id="updB">Atualizar</button></div>
 <div id="sc" class="sc" hidden role="dialog" aria-label="Detalhes da parada"></div>
 <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
 
@@ -163,6 +167,7 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
+const APP_VERSION='1.6.0';
 const DEFAULT={name:'nenhuma',rows:[]};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -521,6 +526,24 @@ $('bkSave').onclick=()=>{const data={hist:ls.get('rota-hist')||{}};const a=docum
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=`historico-entregas-${ymd(new Date())}.json`;a.click();msg('Cópia salva em Downloads.')};
 $('bkLoad').onclick=()=>$('bkFile').click();
 $('bkFile').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());const H=Object.assign(ls.get('rota-hist')||{},d.hist||{});ls.set('rota-hist',H);renderHist();msg('Histórico restaurado.')}catch(err){msg('Arquivo de cópia inválido.')}e.target.value=''};
+// ---------- version check ----------
+$('verL').textContent=APP_VERSION;
+const vnum=v=>String(v).split('.').map(n=>+n||0).reduce((a,n)=>a*1000+n,0);
+let newV=null;
+async function checkUpdate(manual){
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
+    if(vnum(j.version)>vnum(APP_VERSION)){newV=j;$('updN').textContent=`Versão ${j.version}`+(j.notes&&j.notes.length?': '+j.notes.join(' · '):'');$('upd').hidden=false}
+    else if(manual)msg('Você já está na versão mais nova ('+APP_VERSION+').')}
+  catch(e){if(manual)msg('Sem internet para procurar atualização.')}
+}
+$('updB').onclick=async()=>{$('updB').textContent='Atualizando…';
+  try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='rota-tiles').map(k=>caches.delete(k)));
+    const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(rg)await rg.update()}catch(e){}
+  ls.set('rota-justUpd',newV);location.reload()};
+$('chkUpd').onclick=()=>checkUpdate(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setInterval(checkUpdate,10*60*1000);setTimeout(checkUpdate,3000);
+{const ju=ls.get('rota-justUpd');if(ju){ls.set('rota-justUpd',null);setTimeout(()=>msg(`Atualizado para a versão ${APP_VERSION}.`,4000),800)}}
 // no page zoom (pinch or double tap) outside the map
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>{if(!e.target.closest('#map'))e.preventDefault()},{passive:false});
