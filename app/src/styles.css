@@ -125,3 +125,10 @@ button.dayc{display:block;width:100%;text-align:left;border:0;font-weight:400;co
 .tl{padding:6px 14px}.tli{display:grid;grid-template-columns:44px 34px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.tli:last-child{border-bottom:0}
 .tlt{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut)}
 .tli .ppn{width:32px;height:32px;font-size:13px}.ppn.part{background:#f5a400}
+
+/* selected stop on the map */
+.pin.sel{width:46px;height:46px;font-size:18px;background:#1a73e8;color:#fff;border:3px solid #fff;box-shadow:0 0 0 4px rgba(26,115,232,.35),0 4px 12px rgba(0,0,0,.35);animation:selpulse 1.6s ease-out infinite}
+.pin.sel.dn{background:#5f6b7a}
+.pin.mate{background:#1a73e8;color:#fff;border-color:#fff;box-shadow:0 0 0 3px rgba(26,115,232,.3)}
+@keyframes selpulse{0%{box-shadow:0 0 0 0 rgba(26,115,232,.55),0 4px 12px rgba(0,0,0,.35)}70%{box-shadow:0 0 0 14px rgba(26,115,232,0),0 4px 12px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 0 rgba(26,115,232,0),0 4px 12px rgba(0,0,0,.35)}}
+@media (prefers-reduced-motion:reduce){.pin.sel{animation:none}}

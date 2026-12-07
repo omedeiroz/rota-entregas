@@ -15,7 +15,7 @@ export function MapView({ order, start, visible, apiRef, onLocate }: { order: Or
   const mk = useRef<Record<string, L.Marker>>({}), meM = useRef<L.Marker | null>(null);
   const [bearing, setBearing] = useState(0);
   const model = useStore((s) => s.model), st = useStore((s) => s.st), me = useStore((s) => s.me), ds = useStore((s) => s.ds);
-  const showLine = useStore((s) => s.showLine), setSheet = useStore((s) => s.setSheet);
+  const showLine = useStore((s) => s.showLine), setSheet = useStore((s) => s.setSheet), sheet = useStore((s) => s.sheet);
 
   // create the map once
   useEffect(() => {
@@ -65,21 +65,37 @@ export function MapView({ order, start, visible, apiRef, onLocate }: { order: Or
     if (p.length) map.fitBounds(L.latLngBounds(p), { paddingTopLeft: [24, 24], paddingBottomRight: [60, 90], maxZoom: 17.5, animate: false });
   }, [ds.name, order, st]);
 
-  // marker look follows the order
+  // marker look follows the order; the selected address stands out
   useEffect(() => {
     const pos = new Map(order.pend.map((s, i) => [s.id, i]));
+    const selStop = sheet?.kind === 'stop' ? sheet.id : null;
+    const selKeys = new Set(sheet?.kind === 'pick' ? sheet.keys : sheet?.kind === 'stop' && sheet.ai != null ? [sheet.id + '|' + sheet.ai] : []);
     for (const s of model.stops) {
       const i = pos.get(s.id), sd = i === undefined || stopDone(s, st);
       s.ads.forEach((a, ai) => {
-        const m = mk.current[s.id + '|' + ai]; if (!m) return;
+        const key = s.id + '|' + ai, m = mk.current[key]; if (!m) return;
         const d = sd || addrDone(a, st);
-        const cls = d ? 'dn' : i === 0 ? 'nx1' : (i ?? 99) < 10 ? '' : 'far';
-        const sz = d ? 24 : i === 0 ? 36 : 28;
+        // selected = the tapped address, or the whole stop when opened from the card or the list
+        const sel = selKeys.size ? selKeys.has(key) : selStop === s.id;
+        const mate = !sel && selStop === s.id; // other addresses of the selected stop
+        const cls = (d ? 'dn' : i === 0 ? 'nx1' : (i ?? 99) < 10 ? '' : 'far') + (sel ? ' sel' : mate ? ' mate' : '');
+        const sz = sel ? 46 : d ? 24 : i === 0 ? 36 : 28;
         m.setIcon(L.divIcon({ html: `<div class="pin ${cls} ${a.flag && !d ? 'warn' : ''}">${s.lab}</div>`, className: '', iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }));
-        m.setZIndexOffset(d ? -1000 : 1000 - (i || 0));
+        m.setZIndexOffset(sel ? 5000 : mate ? 4000 : d ? -1000 : 1000 - (i || 0));
       });
     }
-  }, [order, model, st]);
+  }, [order, model, st, sheet]);
+
+  // keep the selected address visible above the details panel
+  useEffect(() => {
+    const map = mapR.current;
+    if (!map || sheet?.kind !== 'stop') return;
+    const s = model.SM.get(sheet.id); if (!s) return;
+    const a = sheet.ai != null ? s.ads[sheet.ai] : null;
+    const p = map.latLngToContainerPoint(a ? [a.lat, a.lng] : [s.lat, s.lng]), H = map.getSize().y;
+    const limit = H * 0.38; // the panel covers the lower part of the screen
+    if (p.y > limit || p.y < 40) map.panBy([0, p.y - limit * 0.6], { animate: true });
+  }, [sheet, model]);
 
   // route line along the roads
   useEffect(() => {
