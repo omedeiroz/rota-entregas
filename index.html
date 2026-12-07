@@ -15,28 +15,31 @@ button,a.b{font:inherit;font-weight:700;min-height:46px;border-radius:14px;borde
 button.p,a.b.p{background:var(--or);color:#fff}button:active,a.b:active{transform:scale(.97)}
 .ghost{border-color:var(--ln);color:var(--ink);background:#fff}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
-header{background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;flex:none}
+header{background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;flex:none}
 .hrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-header h1{margin:0;font-size:21px;font-weight:800;line-height:1.1}
+header h1{margin:0;font-size:18px;font-weight:800;line-height:1.1}
 .hs{font-size:14px;opacity:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{height:7px;background:rgba(255,255,255,.3);border-radius:7px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;width:0;border-radius:7px;transition:width .4s}
+.bar{height:4px;background:rgba(255,255,255,.3);border-radius:4px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;width:0;border-radius:7px;transition:width .4s}
 main{flex:1;position:relative;overflow:hidden}
 .view{position:absolute;inset:0;overflow-y:auto;padding:14px 14px 24px}
 .view[hidden]{display:none}
 #vMap{padding:0;overflow:hidden}
 #map{position:absolute;inset:0;background:#e8e2dc}
-.seg{position:absolute;top:10px;left:10px;z-index:600;display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.18);width:min(320px,calc(100% - 76px))}
+.seg{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px}
 .seg button{flex:1;border:0;min-height:38px;border-radius:999px;font-size:14px;color:var(--mut);background:transparent;padding:4px 8px}.seg button.on{background:var(--or);color:#fff}
-.fabs{position:absolute;right:10px;top:10px;z-index:600;display:flex;flex-direction:column;gap:8px}
-.fab{width:46px;height:46px;min-height:46px;border-radius:50%;background:#fff;border:0;color:var(--ink);font-size:20px;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-#msg{position:absolute;left:10px;right:66px;top:62px;z-index:700;background:rgba(27,23,20,.92);color:#fff;font-size:14px;padding:6px 6px 6px 14px;border-radius:14px;display:none;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
+.fabs{position:absolute;right:10px;bottom:96px;z-index:600;display:flex;flex-direction:column;gap:8px}
+#bN{display:none}#bN.show{display:inline-flex}
+.fab{width:42px;height:42px;min-height:42px;opacity:.95;border-radius:50%;background:#fff;border:0;color:var(--ink);font-size:20px;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#msg{position:absolute;left:10px;right:62px;bottom:96px;z-index:700;background:rgba(27,23,20,.92);color:#fff;font-size:14px;padding:6px 6px 6px 14px;border-radius:14px;display:none;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
 .tb{min-height:34px;border:0;background:transparent;color:#ffb39f;padding:4px 8px;font-size:14px}
-.mini{position:absolute;left:10px;right:10px;bottom:10px;z-index:600;background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:12px}
+.mini{position:absolute;left:10px;right:10px;bottom:10px;z-index:600;background:#fff;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:8px;display:flex;align-items:center;gap:8px}
+.mini .mh{flex:1;min-width:0}.mt{min-width:0}.mt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px!important}
+.ic{flex:none;width:50px;height:50px;min-height:50px;padding:0;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:2px solid var(--or)}.ic.p{background:var(--or);color:#fff}button.ic{border-color:var(--ok);color:var(--ok)}
 .mini:empty{display:none}
 .mh{display:flex;gap:12px;align-items:center;cursor:pointer}
-.mh .ppn{width:48px;height:48px;font-size:18px}
+.mh .ppn{width:42px;height:42px;font-size:16px}
 .mh small{display:block;color:var(--mut);font-size:13px;line-height:1.3}.mh b{display:block;font-size:17px;line-height:1.25}
-.mh .chev{margin-left:auto;color:var(--mut);font-size:22px}
+
 .lab{font-size:12px;font-weight:700;color:var(--or);letter-spacing:.02em}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1 1 90px}
 nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--ln);padding-bottom:var(--sb);box-shadow:0 -2px 12px rgba(0,0,0,.05)}
@@ -88,14 +91,12 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
 </style></head><body>
 <div id="app">
 <header>
- <div class="hrow"><h1 id="hTitle">Rota de hoje</h1><span class="hs" id="sKm"></span></div>
- <div class="hrow" style="margin-top:2px"><span class="hs" id="sPk">–</span><span class="hs" id="sSt">–</span></div>
+ <div class="hrow"><h1 id="hTitle">Rota de hoje</h1><span class="hs"><span id="sSt">–</span> · <span id="sPk">–</span></span></div>
  <div class="bar"><i id="pb"></i></div>
 </header>
 <main>
  <section class="view" id="vMap">
   <div id="map"></div>
-  <div class="seg"><button id="mS" class="on">Ordem Shopee</button><button id="mO">Otimizada</button></div>
   <div class="fabs">
    <button class="fab" id="bN" aria-label="Voltar o norte para cima"><svg id="nArr" width="26" height="26" viewBox="0 0 26 26" style="transition:transform .1s"><path d="M13 2 18 13H8z" fill="#ee4d2d"/><path d="M13 24 8 13h10z" fill="#9b928b"/></svg></button>
    <button class="fab" id="bLoc" aria-label="Minha localização"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2.4"><circle cx="12" cy="12" r="4" fill="#1a73e8"/><circle cx="12" cy="12" r="8.5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
@@ -105,9 +106,10 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
   <div class="mini" id="mini"></div>
  </section>
  <section class="view" id="vList" hidden>
+  <div class="seg"><button id="mS" class="on">Ordem Shopee</button><button id="mO">Otimizada</button></div>
   <div id="next"></div>
   <a class="b ghost wide" id="gm9" href="#" target="_blank" rel="noopener" style="margin:0 0 4px">Próximas paradas no Google Maps</a>
-  <p class="k" id="note" style="margin:6px 4px 12px"></p>
+  <p class="k" id="note" style="margin:6px 4px 12px"></p><p class="k" id="note2" style="margin:-8px 4px 12px"></p>
   <input id="q" class="srch" type="search" placeholder="Buscar rua ou código BR…">
   <h3 id="hP">Próximas</h3><div class="cardx" id="pend"></div>
   <h3 id="hD">Entregues</h3><div class="cardx" id="done"></div>
@@ -126,6 +128,7 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
   </div>
   <div class="cardx">
    <div class="opt"><div><b>Recalcular sozinho</b><small>Na rota otimizada, refaz a ordem quando uma parada é entregue ou quando o carro sai do caminho.</small></div><button class="sw" id="swAuto" aria-label="Recalcular sozinho"></button></div>
+   <div class="opt"><div><b>App de navegação</b><small>Usado pelo botão de seta no mapa.</small></div><div class="seg" style="margin:0;flex:none;box-shadow:none;background:var(--soft)"><button id="nGm">Maps</button><button id="nWz">Waze</button></div></div>
    <div class="opt"><div><b>Linha da rota no mapa</b><small>A faixa laranja que liga as paradas.</small></div><button class="sw" id="swLine" aria-label="Linha da rota"></button></div>
   </div>
   <div class="cardx">
@@ -241,8 +244,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:21,max
 const line=L.polyline([],{color:'#ee4d2d',weight:5,opacity:.75}).addTo(map);
 const markers=L.layerGroup().addTo(map);let mk={},meM=null;
 function fitNext(){map.invalidateSize();const p=O&&O.pend.slice(0,8).flatMap(s=>s.ads.filter(a=>!a.tns.every(t=>st.dl[t])).map(a=>[a.lat,a.lng]));
-  if(!p||!p.length)return fitAll();if(me)p.push([me.lat,me.lng]);map.fitBounds(L.latLngBounds(p),{paddingTopLeft:[24,70],paddingBottomRight:[70,170],maxZoom:17.5,animate:false})}
-function fitAll(){map.invalidateSize();if(stops&&stops.length)map.fitBounds(L.latLngBounds(stops.flatMap(s=>s.ads.map(a=>[a.lat,a.lng]))),{paddingTopLeft:[12,60],paddingBottomRight:[60,160],animate:false});else map.setView([-21.761,-43.35],13)}
+  if(!p||!p.length)return fitAll();if(me)p.push([me.lat,me.lng]);map.fitBounds(L.latLngBounds(p),{paddingTopLeft:[24,24],paddingBottomRight:[60,90],maxZoom:17.5,animate:false})}
+function fitAll(){map.invalidateSize();if(stops&&stops.length)map.fitBounds(L.latLngBounds(stops.flatMap(s=>s.ads.map(a=>[a.lat,a.lng]))),{paddingTopLeft:[12,12],paddingBottomRight:[56,84],animate:false});else map.setView([-21.761,-43.35],13)}
 const fullAddr=a=>`${a.end}, ${a.bai}, Juiz de Fora - MG`;
 const gm=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=driving`;
 const gmA=a=>`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullAddr(a))}&travelmode=driving`;
@@ -320,7 +323,7 @@ function render(){
   const tot=DS.rows.length,dn=DS.rows.filter(r=>st.dl[r[1]]).length;
   $('sPk').textContent=`${dn}/${tot} pacotes`;$('sSt').textContent=`${O.done.length}/${stops.length} paradas`;
   const sp=startPoint();let km=0;const P=(sp?[sp]:[]).concat(O.pend);for(let i=1;i<P.length;i++)km+=dist(P[i-1],P[i]);
-  $('sKm').textContent=O.pend.length?`≈ ${(km*1.3).toFixed(1).replace('.',',')} km restantes`:'';
+  $('note2').textContent=O.pend.length?`≈ ${(km*1.3).toFixed(1).replace('.',',')} km restantes`:'';
   $('pb').style.width=(tot?dn/tot*100:0)+'%';
   $('mS').classList.toggle('on',st.mode==='S');$('mO').classList.toggle('on',st.mode==='O');
   if(!DS.rows.length){const e='<div class="empty"><h2>Carregue a planilha do dia</h2><p class="k">Escolha o arquivo .xlsx que a Shopee manda. Os endereços ficam só neste celular.</p><button class="p wide" data-imp="1">Escolher planilha</button></div>';
@@ -347,12 +350,12 @@ function render(){
   if(cardId&&SM.has(cardId)&&!$('sc').hidden)$('sc').innerHTML=`<button class="scx" data-close="1" aria-label="Fechar">✕</button>`+popup(SM.get(cardId));
 }
 function renderMini(s,sp){
-  if(!s){$('mini').innerHTML='<div class="done-all" style="margin:6px 0">Todas as entregas feitas.</div>';return}
+  if(!s){$('mini').innerHTML='<div class="done-all" style="margin:4px 0">Todas as entregas feitas.</div>';return}
   const a=s.ads.find(a=>!a.tns.every(t=>st.dl[t]))||s.ads[0],more=s.ads.length-1;
-  $('mini').innerHTML=`<div class="mh" data-open="${esc(s.id)}"><span class="ppn nx">${esc(s.lab)}</span><div><span class="lab">${st.pin===s.id?'VOCÊ ESCOLHEU ESTA':'PRÓXIMA PARADA'}</span><b>${esc(a.end)}</b>
-    <small>${more>0?`+${more} endereço${more>1?'s':''} · `:''}${s.pk.length} pacote${s.pk.length>1?'s':''}${sp&&sp.id!==s.id?' · ≈ '+fmtD(dist(sp,s)):''}</small></div><span class="chev">›</span></div>
-    ${a.flag?`<span class="wrn">${esc(a.flag)} <a target="_blank" rel="noopener" href="${gmA(a)}">Abrir o endereço escrito no Maps</a></span>`:''}
-    <div class="row"><a class="b p" target="_blank" rel="noopener" href="${gm(a)}">Maps</a><a class="b" target="_blank" rel="noopener" href="${wz(a)}">Waze</a><button class="ghost" data-all="${esc(s.id)}">Entregue</button></div>`}
+  $('mini').innerHTML=`<div class="mh" data-open="${esc(s.id)}"><span class="ppn nx">${esc(s.lab)}</span><div class="mt"><b>${esc(a.end)}</b>
+    <small>${a.flag?'⚠ conferir · ':''}${more>0?`+${more} end. · `:''}${s.pk.length} pac.${sp&&sp.id!==s.id?' · '+fmtD(dist(sp,s)):''}</small></div></div>
+    <a class="ic p" target="_blank" rel="noopener" href="${navApp==='wz'?wz(a):gm(a)}" aria-label="Navegar"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg></a>
+    <button class="ic" data-all="${esc(s.id)}" aria-label="Marcar entregue"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`}
 function deliver(id){const s=SM.get(id),snap=JSON.stringify(st);toast(`Parada ${s.lab} entregue.`,()=>{st=JSON.parse(snap);render()});s.pk.forEach(p=>st.dl[p.tn]=st.dl[p.tn]||Date.now());st.last=s.id;st.skip=st.skip.filter(x=>x!==id);if(st.pin===id)st.pin=null;closeCard();render();$('vList').scrollTo({top:0,behavior:'smooth'});autoRecalc('Rota recalculada a partir daqui.')}
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-pick],[data-zoomin],[data-all],[data-skip],[data-go],[data-undo],[data-fly],[data-unpin],[data-close],[data-open],[data-imp]');if(!t)return;
@@ -381,11 +384,13 @@ $('bFit').onclick=fitAll;
 let showLine=ls.get('rota-line')!==false;
 const applyLine=()=>{if(showLine)line.addTo(map);else map.removeLayer(line);$('swLine').classList.toggle('on',showLine);ls.set('rota-line',showLine)};
 $('swLine').onclick=()=>{showLine=!showLine;applyLine()};applyLine();
+let navApp=ls.get('rota-nav')||'gm';const applyNav=()=>{$('nGm').classList.toggle('on',navApp==='gm');$('nWz').classList.toggle('on',navApp==='wz');ls.set('rota-nav',navApp)};
+$('nGm').onclick=()=>{navApp='gm';applyNav();render()};$('nWz').onclick=()=>{navApp='wz';applyNav();render()};applyNav();
 let autoRe=ls.get('rota-auto')!==false;const applyAuto=()=>{$('swAuto').classList.toggle('on',autoRe);ls.set('rota-auto',autoRe)};
 $('swAuto').onclick=()=>{autoRe=!autoRe;applyAuto()};applyAuto();
 map.on('click',closeCard);
 $('bN').onclick=()=>map.setBearing(0);
-map.on('rotate',()=>{$('nArr').style.transform=`rotate(${-map.getBearing()}deg)`});
+map.on('rotate',()=>{const b=map.getBearing();$('nArr').style.transform=`rotate(${-b}deg)`;$('bN').classList.toggle('show',Math.abs(b)%360>2)});
 let armed=false;$('rst').onclick=e=>{if(!armed){armed=true;e.target.textContent='Toque de novo para confirmar';setTimeout(()=>{armed=false;e.target.textContent='Zerar progresso de hoje'},3000);return}
   st={mode:st.mode,dl:{},skip:[],opt:null};armed=false;e.target.textContent='Zerar progresso de hoje';render();msg('Progresso zerado.')};
 // ---------- tabs ----------
@@ -433,7 +438,7 @@ async function geoCheck(){
   const todo=[...new Set(stops.flatMap(s=>s.ads.map(a=>a.end)))].filter(e=>!GEO[e]);
   const bai=new Map(stops.flatMap(s=>s.ads.map(a=>[a.end,a.bai])));
   for(let i=0;i<todo.length;i++){
-    const e=todo[i],{street,num}=parseAddr(e);msg(`Conferindo endereços no mapa… ${i+1}/${todo.length}`,0);
+    const e=todo[i],{street,num}=parseAddr(e);
     try{
       const q=new URLSearchParams({street:`${num} ${street}`.trim(),city:'Juiz de Fora',state:'Minas Gerais',country:'Brasil',format:'jsonv2',addressdetails:'1',limit:'1','accept-language':'pt-BR'});
       const r=await (await fetch('https://nominatim.openstreetmap.org/search?'+q)).json();
@@ -441,12 +446,12 @@ async function geoCheck(){
         GEO[e]={lat:+x.lat,lng:+x.lon,lvl:hn&&num&&hn.replace(/\D/g,'')===num?'num':'rua',bb:x.boundingbox.map(Number),road:x.address&&(x.address.road||x.address.pedestrian||x.address.footway)||''}}
       else GEO[e]={lvl:'x'};
       ls.set('rota-geo2',GEO);
-    }catch(err){msg('Sem conexão para conferir os endereços agora.');geoRun=false;return}
+    }catch(err){geoRun=false;return}
     await new Promise(r=>setTimeout(r,1100));
   }
   geoRun=false;applyGeo();render();
   const n=stops.reduce((x,s)=>x+s.ads.filter(a=>a.flag).length,0);
-  if(todo.length||n)msg(n?`${n} endereço${n>1?'s':''} para conferir no local (borda amarela).`:'Endereços conferidos.',5000);
+  if(n)msg(`${n} endereço${n>1?'s':''} com borda amarela: confira no local.`,4000);
   for(const k in mk){const[id,ai]=k.split('|');const a=SM.get(id)&&SM.get(id).ads[+ai];if(a)mk[k].setLatLng([a.lat,a.lng])}
 }
 
