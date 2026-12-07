@@ -3,6 +3,7 @@ import { useStore } from '../lib/store';
 import { ls, K } from '../lib/storage';
 import type { Hist, HistEntry } from '../lib/history';
 import { ddmm, hm, ymd } from '../lib/util';
+import { DayDetail } from './DayDetail';
 
 const DN = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const DL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -26,6 +27,7 @@ const sum = (w: Day[], k: 'pk' | 'sd' | 'ms') => w.reduce((a, d) => a + d[k], 0)
 export function HistoryView() {
   const st = useStore((s) => s.st);
   const [wk, setWk] = useState(0);
+  const [sel, setSel] = useState<string | null>(null);
   const H = useMemo(() => Object.values(ls.get<Hist>(K.hist) || {}), [st, wk]); // eslint-disable-line
   const days = weekOf(H, wk), prev = weekOf(H, wk - 1);
   const pk = sum(days, 'pk'), sd = sum(days, 'sd'), ms = sum(days, 'ms'), worked = days.filter((d) => d.routes.length).length;
@@ -34,6 +36,7 @@ export function HistoryView() {
   const max = Math.max(1, ...days.map((d) => d.pk));
   const today = ymd(new Date());
   const best = days.reduce<Day | null>((b, d) => (d.pk > (b?.pk || 0) ? d : b), null);
+  if (sel) { const r = H.filter((h) => h.date === sel); if (r.length) return <DayDetail date={sel} routes={r} onBack={() => setSel(null)} />; }
   return (
     <div className="hv">
       <div className="wk">
@@ -68,7 +71,7 @@ export function HistoryView() {
 
       <h3>Dias trabalhados</h3>
       {worked ? days.filter((d) => d.routes.length).reverse().map((d) => (
-        <div className="dayc" key={d.key}>
+        <button className="dayc" key={d.key} onClick={() => setSel(d.key)}>
           <div className="dayh">
             <div><b>{DL[d.d.getDay()]}</b><small>{ddmm(d.d)}{d.key === today ? ' · hoje' : ''}{best && best.key === d.key && worked > 1 ? ' · melhor dia' : ''}</small></div>
             <span className="dayn">{d.pk}<small>pac.</small></span>
@@ -80,7 +83,8 @@ export function HistoryView() {
             <span><b>{d.ms && d.sd > 1 ? dec(d.ms / 60000 / d.sd) : '–'}</b> min/parada</span>
           </div>
           {d.routes.some((r) => r.pkD < r.pk) && <div className="dayw">{d.routes.reduce((a, r) => a + r.pk - r.pkD, 0)} pacote(s) da planilha não marcados como entregues</div>}
-        </div>
+          <div className="daymore">Ver detalhes do dia ›</div>
+        </button>
       )) : <div className="cardx empty" style={{ padding: 24 }}><h2 style={{ fontSize: 18 }}>Nenhuma entrega nesta semana</h2><p className="k" style={{ margin: 0 }}>As entregas marcadas no app aparecem aqui.</p></div>}
     </div>
   );

@@ -112,3 +112,16 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
 .daym b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums;margin-right:2px}
 .dayw{margin-top:8px;font-size:13px;color:#a35f00;background:#fff3d6;border-radius:8px;padding:4px 8px}
 @media (prefers-reduced-motion:reduce){.bt i{transition:none}}
+button.dayc{display:block;width:100%;text-align:left;border:0;font-weight:400;color:var(--ink);font-size:inherit}
+.daymore{margin-top:10px;font-size:14px;font-weight:700;color:var(--or)}
+.dd .ddh{display:flex;align-items:center;gap:12px;margin-bottom:12px}.dd .ddh button{width:46px;padding:0;flex:none}
+.dd .ddh b{display:block;font-size:20px}.dd .ddh small{color:var(--mut);font-size:13px}
+.dd .tiles{margin-top:0}.tiles b small{font-size:14px;color:var(--mut);font-weight:600}
+.ddmap{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin:12px 0 4px}
+.ddmap>div{height:240px;background:#e8e2dc}.ddmap span{display:block;font-size:13px;color:var(--mut);padding:8px 12px}
+.hrs{display:grid;gap:6px}.hr{display:grid;grid-template-columns:36px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.hr span{color:var(--mut)}.hr b{text-align:right}.hr div{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.hr i{display:block;height:100%;background:var(--or);border-radius:7px}
+.slow{font-weight:800;color:#b3261e;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl{padding:6px 14px}.tli{display:grid;grid-template-columns:44px 34px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.tli:last-child{border-bottom:0}
+.tlt{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut)}
+.tli .ppn{width:32px;height:32px;font-size:13px}.ppn.part{background:#f5a400}
