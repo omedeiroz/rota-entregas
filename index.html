@@ -28,7 +28,7 @@ header h1{margin:0;font-size:20px;font-weight:800}
 #bR{bottom:178px}#bN{bottom:122px}#bLoc{bottom:66px}#bFit{bottom:10px}#nArr{color:var(--or)}
 #msg{position:absolute;left:10px;right:70px;bottom:10px;z-index:600;background:rgba(27,23,20,.92);color:#fff;font-size:14px;padding:6px 6px 6px 12px;border-radius:12px;display:none;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
 .tb{min-height:34px;border:0;background:transparent;color:#ffb39f;padding:4px 8px;font-size:14px}
-.pp ul{list-style:none;margin:8px 0;padding:0}.pp li{padding:6px 0;border-top:1px solid var(--ln);font-size:15px;line-height:1.3}.pp li small{display:block;color:var(--mut);font-size:13px}
+.pp ul{list-style:none;margin:8px 0;padding:0}.pp li{padding:6px 0;border-top:1px solid var(--ln);font-size:15px;line-height:1.3}.pp li small{display:block;color:var(--mut);font-size:13px}.pp li .row>*{min-height:38px;font-size:14px;flex:1 1 90px}.pp li.hl{background:var(--card);margin:0 -8px;padding:6px 8px;border-radius:10px;border-top-color:transparent}.pp li.ok{color:var(--mut);text-decoration:line-through}
 .pph{display:flex;gap:10px;align-items:center}.pph small{display:block;color:var(--mut);font-size:13px;line-height:1.3}.pph b{font-size:17px}
 .ppn{flex:none;width:40px;height:40px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:800}.ppn.dn{background:#9b928b}
 .wide{width:100%;margin-top:6px}.ghost{border-color:var(--ln);color:var(--ink)}
@@ -176,30 +176,32 @@ function popup(s){
   const far=sp&&sp.id!==s.id?`≈ ${fmtD(dist(sp,s))} ${me?'de você':'da última entrega'}`:'';
   return `<div class="pp"><div class="pph"><span class="ppn ${d?'dn':''}">${esc(s.lab)}</span><div><b>Parada ${esc(s.lab)}</b>
     <small>${s.pk.length} pacote${s.pk.length>1?'s':''}${d?' · entregue':pos===0?' · é a próxima':pos>0?` · ${pos+1}ª na fila`:''}${far?' · '+far:''}</small></div></div>
-    <ul>${s.ads.map(a=>`<li>${esc(a.end)}<small>${esc(a.bai)} · ${a.tns.length} pac.</small></li>`).join('')}</ul>
+    <ul>${s.ads.map((a,ai)=>`<li class="${ai===cardAi?'hl':''} ${a.tns.every(t=>st.dl[t])?'ok':''}">${esc(a.end)}<small>${esc(a.bai)} · ${a.tns.length} pac.</small><span class="row"><a class="b" target="_blank" rel="noopener" href="${gm(a)}">Maps</a><a class="b" target="_blank" rel="noopener" href="${wz(a)}">Waze</a></span></li>`).join('')}</ul>
     ${d?`<button class="wide" data-undo="${esc(s.id)}">Desfazer entrega</button>`:`
     ${pos!==0?`<button class="p wide" data-go="${esc(s.id)}">Ir para esta agora</button>`:''}
-    <div class="row"><a class="b ${pos===0?'p':''}" target="_blank" rel="noopener" href="${gm(s.ads[0])}">Google Maps</a><a class="b" target="_blank" rel="noopener" href="${wz(s.ads[0])}">Waze</a></div>
     <button class="wide ghost" data-all="${esc(s.id)}">Marcar como entregue</button>`}</div>`}
-let cardId=null;
-function openCard(id){cardId=id;const c=$('sc');c.innerHTML=`<button class="scx" data-close="1" aria-label="Fechar">✕</button>`+popup(SM.get(id));c.hidden=false;requestAnimationFrame(()=>c.classList.add('on'))}
+let cardId=null,cardAi=null;
+function openCard(id,ai){cardId=id;cardAi=ai;const c=$('sc');c.innerHTML=`<button class="scx" data-close="1" aria-label="Fechar">✕</button>`+popup(SM.get(id));c.hidden=false;requestAnimationFrame(()=>c.classList.add('on'))}
 function closeCard(){cardId=null;const c=$('sc');c.classList.remove('on');setTimeout(()=>{if(!cardId)c.hidden=true},200)}
 const fmtD=km=>{const m=km*1300;return m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km'};
 function drawMap(){
   const pos=new Map(O.pend.map((s,i)=>[s.id,i]));
   for(const s of stops){
-    const i=pos.get(s.id),d=i===undefined;
-    const cls=d?'dn':i===0?'nx1':i<10?'':'far';
-    const html=`<div class="pin ${cls}">${esc(s.lab)}</div>`,sz=d?26:i===0?38:30;
-    const icon=L.divIcon({html,className:'',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
-    if(!mk[s.id]){mk[s.id]=L.marker([s.lat,s.lng]).addTo(markers);mk[s.id].on('click',ev=>{L.DomEvent.stopPropagation(ev);openCard(s.id)})}
-    mk[s.id].setIcon(icon).setZIndexOffset(d?-1000:1000-(i||0));
+    const i=pos.get(s.id),sd=i===undefined;
+    s.ads.forEach((a,ai)=>{
+      const d=sd||a.tns.every(t=>st.dl[t]),key=s.id+'|'+ai;
+      const cls=d?'dn':i===0?'nx1':i<10?'':'far';
+      const html=`<div class="pin ${cls}">${esc(s.lab)}</div>`,sz=d?26:i===0?38:30;
+      const icon=L.divIcon({html,className:'',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+      if(!mk[key]){mk[key]=L.marker([a.lat,a.lng]).addTo(markers);mk[key].on('click',ev=>{L.DomEvent.stopPropagation(ev);openCard(s.id,ai)})}
+      mk[key].setIcon(icon).setZIndexOffset(d?-1000:1000-(i||0));
+    });
   }
   roadLine();
 }
 let lineReq=0;
 async function roadLine(){
-  const sp=startPoint();const pts=(sp?[sp]:[]).concat(O.pend.slice(0,24));
+  const sp=startPoint();const pts=(sp?[sp]:[]);for(const x of O.pend){for(const a of x.ads)if(!a.tns.every(t=>st.dl[t]))pts.push(a);if(pts.length>=60)break}
   line.setLatLngs(pts.map(p=>[p.lat,p.lng]));roadKm=null;
   if(pts.length<2)return;const id=++lineReq;
   try{const c=pts.map(p=>`${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
@@ -266,7 +268,7 @@ document.addEventListener('click',e=>{
   else if(d.unpin){st.pin=null;render()}
   else if(d.close)closeCard();
   else if(d.undo){SM.get(d.undo).pk.forEach(p=>delete st.dl[p.tn]);if(st.last===d.undo)st.last=null;closeCard();render()}
-  else if(d.fly){const s=SM.get(d.fly);map.setView([s.lat,s.lng],18);openCard(s.id)}
+  else if(d.fly){const s=SM.get(d.fly);map.fitBounds(L.latLngBounds(s.ads.map(a=>[a.lat,a.lng])),{maxZoom:18,padding:[50,50]});openCard(s.id)}
 });
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.tn)return;st.dl[t.dataset.tn]=t.checked;
   const s=stops.find(x=>x.pk.some(p=>p.tn===t.dataset.tn));if(isD(s)){st.last=s.id;if(st.pin===s.id)st.pin=null}render()});
