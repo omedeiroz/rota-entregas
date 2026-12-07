@@ -60,9 +60,9 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
 .done-all{margin:16px 0;text-align:center;font-size:20px;font-weight:800;color:var(--ok)}
 .pinbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--or);font-weight:700;margin-bottom:4px}.pinbar button{min-height:34px;padding:2px 10px;font-size:13px;flex:none}
 .wrn{display:block;font-size:13px;color:#a35f00;background:#fff3d6;border-radius:8px;padding:4px 8px;margin-top:4px;text-decoration:none}
-.pin{width:30px;height:30px;border-radius:50%;background:var(--or);color:#fff;border:2px solid #fff;display:grid;place-items:center;font:800 13px Archivo,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.pin.nx1{background:var(--ink);width:38px;height:38px;font-size:15px}
-.pin.dn{background:#9b928b;width:26px;height:26px;font-size:12px}
+.pin{width:28px;height:28px;border-radius:50%;background:var(--or);color:#fff;border:2px solid #fff;display:grid;place-items:center;font:800 13px Archivo,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pin.nx1{background:var(--ink);width:36px;height:36px;font-size:15px}
+.pin.dn{background:#9b928b;width:24px;height:24px;font-size:11px}
 .pin.warn{outline:3px dashed #f5a400;outline-offset:2px}
 .pin.far{background:#fff;color:var(--or);border-color:var(--or)}
 .me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
@@ -71,6 +71,8 @@ h3{font-size:16px;margin:18px 4px 8px;color:var(--mut);font-weight:700}
 .pp ul{list-style:none;margin:10px 0;padding:0}.pp li{padding:8px 0;border-top:1px solid var(--ln);font-size:16px;line-height:1.3}.pp li small{display:block;color:var(--mut);font-size:13px}.pp li .row{margin-top:6px}.pp li .row>*{min-height:40px;font-size:14px}.pp li.hl{background:var(--card);margin:0 -8px;padding:8px;border-radius:12px;border-top-color:transparent}.pp li.ok{color:var(--mut);text-decoration:line-through}
 .pph{display:flex;gap:12px;align-items:center;padding-right:44px}.pph small{display:block;color:var(--mut);font-size:13px;line-height:1.3}.pph b{font-size:18px}
 .wide{width:100%;margin-top:8px}
+.pick{display:grid;gap:8px;margin:12px 0 4px}.pick button{justify-content:flex-start;text-align:left;gap:12px;padding:8px 10px;min-height:56px;font-weight:600;color:var(--ink)}
+.pick .t{font-size:15px}
 .wk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.wk b{font-size:16px;text-align:center}.wk button{width:46px;padding:0;flex:none}
 .tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .tot div{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.tot b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--or)}.tot span{font-size:13px;color:var(--mut)}
@@ -177,7 +179,7 @@ function load(ds){
   st=Object.assign({mode:'S',dl:{},skip:[],opt:null},ls.get(KEY)||{});
   $('src').textContent=ds.rows.length?`${ds.name} · ${ds.rows.length} pacotes`:'Nenhuma planilha carregada.';
   {const m=ds.name.match(/(\d{2})-(\d{2})-\d{4}/);$('hTitle').textContent=m?`Rota de ${m[1]}/${m[2]}`:'Rota de hoje'}
-  markers.clearLayers();mk={};fitAll();render();
+  markers.clearLayers();mk={};render();fitNext();
 }
 const save=()=>ls.set(KEY,st);
 const isD=s=>s.pk.every(p=>st.dl[p.tn]);
@@ -234,24 +236,40 @@ function checkOffRoute(){
   if(st.mode!=='O'||!autoRe||!O||!O.pend.length||Date.now()-lastRe<60000)return;
   if(offRouteM()>250){if(++offCnt>=2){offCnt=0;autoRecalc('Você saiu do caminho. Rota recalculada.')}}else offCnt=0}
 // ---------- map ----------
-const map=L.map('map',{zoomControl:false,zoomSnap:0.25,rotate:true,touchRotate:true,shiftKeyRotate:true,rotateControl:false,bearing:0}).setView([-21.746,-43.348],15);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const map=L.map('map',{zoomControl:false,maxZoom:21,zoomSnap:0.25,rotate:true,touchRotate:true,shiftKeyRotate:true,rotateControl:false,bearing:0}).setView([-21.746,-43.348],15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:21,maxNativeZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 const line=L.polyline([],{color:'#ee4d2d',weight:5,opacity:.75}).addTo(map);
 const markers=L.layerGroup().addTo(map);let mk={},meM=null;
-function fitAll(){map.invalidateSize();if(stops&&stops.length)map.fitBounds(L.latLngBounds(stops.flatMap(s=>s.ads.map(a=>[a.lat,a.lng]))),{paddingTopLeft:[20,70],paddingBottomRight:[66,200],animate:false});else map.setView([-21.761,-43.35],13)}
+function fitNext(){map.invalidateSize();const p=O&&O.pend.slice(0,8).flatMap(s=>s.ads.filter(a=>!a.tns.every(t=>st.dl[t])).map(a=>[a.lat,a.lng]));
+  if(!p||!p.length)return fitAll();if(me)p.push([me.lat,me.lng]);map.fitBounds(L.latLngBounds(p),{paddingTopLeft:[24,70],paddingBottomRight:[70,170],maxZoom:17.5,animate:false})}
+function fitAll(){map.invalidateSize();if(stops&&stops.length)map.fitBounds(L.latLngBounds(stops.flatMap(s=>s.ads.map(a=>[a.lat,a.lng]))),{paddingTopLeft:[12,60],paddingBottomRight:[60,160],animate:false});else map.setView([-21.761,-43.35],13)}
 const fullAddr=a=>`${a.end}, ${a.bai}, Juiz de Fora - MG`;
-const gm=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.flag?encodeURIComponent(fullAddr(s)):s.lat+','+s.lng}&travelmode=driving`;
-const wz=s=>s.flag?`https://waze.com/ul?q=${encodeURIComponent(fullAddr(s))}&navigate=yes`:`https://waze.com/ul?ll=${s.lat},${s.lng}&navigate=yes`;
+const gm=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=driving`;
+const gmA=a=>`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullAddr(a))}&travelmode=driving`;
+const wz=s=>`https://waze.com/ul?ll=${s.lat},${s.lng}&navigate=yes`;
 function popup(s){
   const sp=startPoint(),d=isD(s),pos=O?O.pend.findIndex(x=>x.id===s.id):-1;
   const far=sp&&sp.id!==s.id?`≈ ${fmtD(dist(sp,s))} ${me?'de você':'da última entrega'}`:'';
   return `<div class="pp"><div class="pph"><span class="ppn ${d?'dn':''}">${esc(s.lab)}</span><div><b>Parada ${esc(s.lab)}</b>
     <small>${s.pk.length} pacote${s.pk.length>1?'s':''}${d?' · entregue':pos===0?' · é a próxima':pos>0?` · ${pos+1}ª na fila`:''}${far?' · '+far:''}</small></div></div>
-    <ul>${s.ads.map((a,ai)=>`<li class="${ai===cardAi?'hl':''} ${a.tns.every(t=>st.dl[t])?'ok':''}">${esc(a.end)}<small>${esc(a.bai)} · ${a.tns.length} pac.</small>${a.flag?`<span class="wrn">${esc(a.flag)}</span>`:''}<span class="row"><a class="b" target="_blank" rel="noopener" href="${gm(a)}">Maps</a><a class="b" target="_blank" rel="noopener" href="${wz(a)}">Waze</a></span></li>`).join('')}</ul>
+    <ul>${s.ads.map((a,ai)=>`<li class="${ai===cardAi?'hl':''} ${a.tns.every(t=>st.dl[t])?'ok':''}">${esc(a.end)}<small>${esc(a.bai)} · ${a.tns.length} pac.</small>${a.flag?`<span class="wrn">${esc(a.flag)} <a target="_blank" rel="noopener" href="${gmA(a)}">Abrir o endereço escrito no Maps</a></span>`:''}<span class="row"><a class="b" target="_blank" rel="noopener" href="${gm(a)}">Maps</a><a class="b" target="_blank" rel="noopener" href="${wz(a)}">Waze</a></span></li>`).join('')}</ul>
     ${d?`<button class="wide" data-undo="${esc(s.id)}">Desfazer entrega</button>`:`
     ${pos!==0?`<button class="p wide" data-go="${esc(s.id)}">Ir para esta agora</button>`:''}
     <button class="wide ghost" data-all="${esc(s.id)}">Marcar como entregue</button>`}</div>`}
 let cardId=null,cardAi=null;
+// markers stacked on top of each other: tap shows a list to choose from
+function pickAt(key){
+  const c=map.latLngToContainerPoint(mk[key].getLatLng()),near=[];
+  for(const k in mk){const p=map.latLngToContainerPoint(mk[k].getLatLng());if(p.distanceTo(c)<26){const[id,ai]=k.split('|');near.push([id,+ai])}}
+  if(near.length<2){const[id,ai]=key.split('|');return openCard(id,+ai)}
+  const pos=new Map(O.pend.map((s,i)=>[s.id,i]));
+  near.sort((a,b)=>(pos.get(a[0])??999)-(pos.get(b[0])??999));
+  cardId=null;const sc=$('sc');
+  sc.innerHTML=`<button class="scx" data-close="1" aria-label="Fechar">✕</button><div class="pp"><div class="pph"><div><b>${near.length} endereços neste ponto</b><small>Toque no que você quer abrir.</small></div></div>
+    <div class="pick">${near.map(([id,ai])=>{const s=SM.get(id),a=s.ads[ai],d=a.tns.every(t=>st.dl[t]);
+      return `<button class="ghost" data-pick="${esc(id)}|${ai}"><span class="ppn ${d?'dn':''}">${esc(s.lab)}</span><span class="t">${esc(a.end)}<small>${d?'Entregue':pos.has(id)?`${pos.get(id)+1}ª na fila`:''} · ${a.tns.length} pac.</small></span></button>`}).join('')}</div>
+    <button class="wide" data-zoomin="${esc(key)}">Aproximar o mapa aqui</button></div>`;
+  sc.hidden=false;requestAnimationFrame(()=>sc.classList.add('on'))}
 function openCard(id,ai){cardId=id;cardAi=ai;const c=$('sc');c.innerHTML=`<button class="scx" data-close="1" aria-label="Fechar">✕</button>`+popup(SM.get(id));c.hidden=false;requestAnimationFrame(()=>c.classList.add('on'))}
 function closeCard(){cardId=null;const c=$('sc');c.classList.remove('on');setTimeout(()=>{if(!cardId)c.hidden=true},200)}
 const fmtD=km=>{const m=km*1300;return m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km'};
@@ -262,9 +280,9 @@ function drawMap(){
     s.ads.forEach((a,ai)=>{
       const d=sd||a.tns.every(t=>st.dl[t]),key=s.id+'|'+ai;
       const cls=d?'dn':i===0?'nx1':i<10?'':'far';
-      const html=`<div class="pin ${cls} ${a.flag&&!d?'warn':''}">${esc(s.lab)}</div>`,sz=d?26:i===0?38:30;
+      const html=`<div class="pin ${cls} ${a.flag&&!d?'warn':''}">${esc(s.lab)}</div>`,sz=d?24:i===0?36:28;
       const icon=L.divIcon({html,className:'',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
-      if(!mk[key]){mk[key]=L.marker([a.lat,a.lng]).addTo(markers);mk[key].on('click',ev=>{L.DomEvent.stopPropagation(ev);openCard(s.id,ai)})}
+      if(!mk[key]){mk[key]=L.marker([a.lat,a.lng]).addTo(markers);mk[key].on('click',ev=>{L.DomEvent.stopPropagation(ev);pickAt(key)})}
       mk[key].setIcon(icon).setZIndexOffset(d?-1000:1000-(i||0));
     });
   }
@@ -294,7 +312,7 @@ function startGPS(center){
   },e=>{watching=false;msg('Não consegui o GPS. Libere a localização para este site.')},{enableHighAccuracy:true,maximumAge:10000});
 }
 // ---------- UI ----------
-function addrHTML(s){return s.ads.map(a=>`<div class="ad"><b>${esc(a.end)}</b><span class="k">${esc(a.bai)}</span>${a.flag?`<span class="wrn">${esc(a.flag)}</span>`:''}
+function addrHTML(s){return s.ads.map(a=>`<div class="ad"><b>${esc(a.end)}</b><span class="k">${esc(a.bai)}</span>${a.flag?`<span class="wrn">${esc(a.flag)} <a target="_blank" rel="noopener" href="${gmA(a)}">Abrir o endereço escrito no Maps</a></span>`:''}
   ${a.tns.map(t=>`<label class="pk ${st.dl[t]?'d':''}"><input type="checkbox" data-tn="${esc(t)}" ${st.dl[t]?'checked':''}><span>${esc(t)}</span></label>`).join('')}
   <div class="row"><a class="b p" target="_blank" rel="noopener" href="${gm(a)}">Google Maps</a><a class="b" target="_blank" rel="noopener" href="${wz(a)}">Waze</a></div></div>`).join('')}
 function render(){
@@ -333,13 +351,15 @@ function renderMini(s,sp){
   const a=s.ads.find(a=>!a.tns.every(t=>st.dl[t]))||s.ads[0],more=s.ads.length-1;
   $('mini').innerHTML=`<div class="mh" data-open="${esc(s.id)}"><span class="ppn nx">${esc(s.lab)}</span><div><span class="lab">${st.pin===s.id?'VOCÊ ESCOLHEU ESTA':'PRÓXIMA PARADA'}</span><b>${esc(a.end)}</b>
     <small>${more>0?`+${more} endereço${more>1?'s':''} · `:''}${s.pk.length} pacote${s.pk.length>1?'s':''}${sp&&sp.id!==s.id?' · ≈ '+fmtD(dist(sp,s)):''}</small></div><span class="chev">›</span></div>
-    ${a.flag?`<span class="wrn">${esc(a.flag)}</span>`:''}
+    ${a.flag?`<span class="wrn">${esc(a.flag)} <a target="_blank" rel="noopener" href="${gmA(a)}">Abrir o endereço escrito no Maps</a></span>`:''}
     <div class="row"><a class="b p" target="_blank" rel="noopener" href="${gm(a)}">Maps</a><a class="b" target="_blank" rel="noopener" href="${wz(a)}">Waze</a><button class="ghost" data-all="${esc(s.id)}">Entregue</button></div>`}
 function deliver(id){const s=SM.get(id),snap=JSON.stringify(st);toast(`Parada ${s.lab} entregue.`,()=>{st=JSON.parse(snap);render()});s.pk.forEach(p=>st.dl[p.tn]=st.dl[p.tn]||Date.now());st.last=s.id;st.skip=st.skip.filter(x=>x!==id);if(st.pin===id)st.pin=null;closeCard();render();$('vList').scrollTo({top:0,behavior:'smooth'});autoRecalc('Rota recalculada a partir daqui.')}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-all],[data-skip],[data-go],[data-undo],[data-fly],[data-unpin],[data-close],[data-open],[data-imp]');if(!t)return;
+  const t=e.target.closest('[data-pick],[data-zoomin],[data-all],[data-skip],[data-go],[data-undo],[data-fly],[data-unpin],[data-close],[data-open],[data-imp]');if(!t)return;
   const d=t.dataset;
-  if(d.all)deliver(d.all);
+  if(d.pick){const[id,ai]=d.pick.split('|');openCard(id,+ai)}
+  else if(d.zoomin){const ll=mk[d.zoomin].getLatLng();closeCard();map.flyTo(ll,Math.min(map.getZoom()+2.5,21),{duration:.5})}
+  else if(d.all)deliver(d.all);
   else if(d.skip){st.skip=st.skip.filter(x=>x!==d.skip).concat(d.skip);if(st.pin===d.skip)st.pin=null;render()}
   else if(d.go){const prev=st.pin;st.pin=d.go;st.skip=st.skip.filter(x=>x!==d.go);closeCard();render();if(tab!=='vMap')showTab('vMap');
     const s=SM.get(d.go),sp=startPoint();if(sp&&sp.id!==s.id)map.flyToBounds(L.latLngBounds([[sp.lat,sp.lng],[s.lat,s.lng]]),{padding:[60,60],maxZoom:17,duration:.6});else map.flyTo([s.lat,s.lng],17,{duration:.6});
@@ -390,16 +410,19 @@ $('file').onchange=async e=>{
 };
 
 // ---------- address check (OpenStreetMap / Nominatim) ----------
-let GEO=ls.get('rota-geo')||{};
+let GEO=ls.get('rota-geo2')||{};try{localStorage.removeItem('rota-geo')}catch(e){}
 const parseAddr=e=>{const parts=e.split(',').map(x=>x.trim());const street=parts[0];const num=(parts.slice(1).join(' ').match(/\d+/)||[''])[0];return {street,num}};
+const normSt=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/^(rua|r\.|avenida|av\.?|travessa|tv\.?|praca|alameda|estrada|rodovia|largo)\s+/,'').replace(/\s+/g,' ').trim();
 function applyGeo(){
+  // the Shopee point is always kept; the address lookup only adds a warning
   for(const s of stops){
     for(const a of s.ads){
-      a.lat=a.olat;a.lng=a.olng;a.flag='';const g=GEO[a.end];if(!g||g.lvl==='x')continue;
-      const o={lat:a.olat,lng:a.olng};
-      if(g.lvl==='num'){const d=dist(o,g)*1000;if(d>150){a.lat=g.lat;a.lng=g.lng;a.flag=`O ponto da Shopee estava a ${Math.round(d)} m deste endereço. Usando a posição do endereço.`}}
-      else if(g.lvl==='rua'&&g.bb){const [s1,n1,w1,e1]=g.bb,m=0.0012;
-        if(o.lat<s1-m||o.lat>n1+m||o.lng<w1-m||o.lng>e1+m){a.lat=g.lat;a.lng=g.lng;a.flag='O ponto da Shopee não fica nesta rua. Posição aproximada pela rua; a navegação usa o endereço escrito.'}}
+      a.lat=a.olat;a.lng=a.olng;a.flag='';const g=GEO[a.end];if(!g||g.lvl==='x'||!g.road)continue;
+      const st1=normSt(parseAddr(a.end).street),st2=normSt(g.road);
+      if(!(st1&&st2&&(st1===st2||st1.includes(st2)||st2.includes(st1))))continue; // geocoder found another street: ignore
+      const o={lat:a.olat,lng:a.olng},d=dist(o,g)*1000;if(d>5000)continue;
+      if(g.lvl==='num'&&d>150)a.flag=`O ponto da Shopee está a ${Math.round(d)} m do número escrito. Confira no local.`;
+      else if(g.lvl==='rua'&&g.bb){const [s1,n1,w1,e1]=g.bb,m=0.0012;if(o.lat<s1-m||o.lat>n1+m||o.lng<w1-m||o.lng>e1+m)a.flag='O ponto da Shopee parece estar fora desta rua. Confira no local.'}
     }
     s.lat=s.ads.reduce((x,a)=>x+a.lat,0)/s.ads.length;s.lng=s.ads.reduce((x,a)=>x+a.lng,0)/s.ads.length;
   }
@@ -415,15 +438,15 @@ async function geoCheck(){
       const q=new URLSearchParams({street:`${num} ${street}`.trim(),city:'Juiz de Fora',state:'Minas Gerais',country:'Brasil',format:'jsonv2',addressdetails:'1',limit:'1','accept-language':'pt-BR'});
       const r=await (await fetch('https://nominatim.openstreetmap.org/search?'+q)).json();
       if(r[0]){const x=r[0],hn=x.address&&x.address.house_number;
-        GEO[e]={lat:+x.lat,lng:+x.lon,lvl:hn&&num&&hn.replace(/\D/g,'')===num?'num':'rua',bb:x.boundingbox.map(Number)}}
+        GEO[e]={lat:+x.lat,lng:+x.lon,lvl:hn&&num&&hn.replace(/\D/g,'')===num?'num':'rua',bb:x.boundingbox.map(Number),road:x.address&&(x.address.road||x.address.pedestrian||x.address.footway)||''}}
       else GEO[e]={lvl:'x'};
-      ls.set('rota-geo',GEO);
+      ls.set('rota-geo2',GEO);
     }catch(err){msg('Sem conexão para conferir os endereços agora.');geoRun=false;return}
     await new Promise(r=>setTimeout(r,1100));
   }
   geoRun=false;applyGeo();render();
   const n=stops.reduce((x,s)=>x+s.ads.filter(a=>a.flag).length,0);
-  if(todo.length||n)msg(n?`${n} endereço${n>1?'s':''} com o ponto da Shopee fora do lugar. Marcados com borda amarela.`:'Endereços conferidos: pontos da Shopee batem com os endereços.',6000);
+  if(todo.length||n)msg(n?`${n} endereço${n>1?'s':''} para conferir no local (borda amarela).`:'Endereços conferidos.',5000);
   for(const k in mk){const[id,ai]=k.split('|');const a=SM.get(id)&&SM.get(id).ads[+ai];if(a)mk[k].setLatLng([a.lat,a.lng])}
 }
 
