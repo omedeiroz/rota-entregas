@@ -56,6 +56,21 @@ export default function App() {
   // check the written addresses against OpenStreetMap after a sheet is loaded
   useEffect(() => { if (!ds.rows.length) return; const t = setTimeout(() => useStore.getState().checkAddresses(), 1500); return () => clearTimeout(t); }, [ds.name]); // eslint-disable-line
 
+  // a sheet shared from WhatsApp arrives through the service worker
+  useEffect(() => {
+    if (!location.search.includes('shared=1')) return;
+    history.replaceState(null, '', location.pathname);
+    (async () => {
+      try {
+        const c = await caches.open('rota-share'), r = await c.match('./shared-file');
+        if (!r) return;
+        const name = decodeURIComponent(r.headers.get('x-name') || 'planilha.xlsx');
+        await onFile(new File([await r.blob()], name));
+        await c.delete('./shared-file');
+      } catch { useStore.getState().say('Não consegui abrir a planilha compartilhada.'); }
+    })();
+  }, []); // eslint-disable-line
+
   const onFile = async (f?: File) => {
     if (!f) return;
     const S = useStore.getState();
@@ -81,7 +96,7 @@ export default function App() {
       <Toast />
       <StopSheet order={order} start={start} onZoom={(p) => mapApi.current?.zoomTo(p)} />
       <UpdateBanner nv={nv} />
-      <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+      <input type="file" id="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/octet-stream" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
     </div>
   );
 }

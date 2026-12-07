@@ -30,6 +30,7 @@ export function SettingsView({ onCheckUpdate }: { onCheckUpdate: () => void }) {
         <b style={{ fontSize: 18 }}>Planilha do dia</b>
         <p className="k" style={{ margin: '4px 0 0' }}>{ds.rows.length ? `${ds.name} · ${ds.rows.length} pacotes` : 'Nenhuma planilha carregada.'}</p>
         <button className="p wide" onClick={() => document.getElementById('file')?.click()}>Carregar planilha da Shopee</button>
+        <p className="k" style={{ margin: '10px 0 0' }}>Pelo WhatsApp (Android): segure a planilha na conversa, toque em <b>Compartilhar</b> e escolha <b>Rota</b>. Ela abre direto aqui.</p>
       </div>
       <div className="cardx">
         <Opt t="Recalcular sozinho" d="Na rota otimizada, refaz a ordem quando uma parada é entregue ou quando o carro sai do caminho."><Sw on={autoRe} set={(v) => setSetting('autoRe', v)} /></Opt>
