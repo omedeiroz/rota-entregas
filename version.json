@@ -1,1 +1,1 @@
-{"version":"2.5.0","notes":["Receber a planilha direto do WhatsApp: Compartilhar → Rota (Android)","Seletor de arquivo aceita a planilha mesmo quando o celular não reconhece o tipo"]}
+{"version":"2.5.1","notes":["Mais leve em celulares simples: otimização da rota roda em segundo plano, sem travar a tela","Menos trabalho no mapa a cada toque e a cada atualização do GPS"]}

@@ -9,7 +9,13 @@ export function feasible(ranks: number[], W: number) {
 }
 
 /** cost(a,b): indices 0 = start, 1..n = items. Returns items in visiting order. */
-export function solve<T>(items: T[], rankOf: (t: T) => number, cost: (a: number, b: number) => number, W: number): T[] {
+/** greedy only: cheap, used while the full optimisation runs */
+export function greedy<T>(items: T[], rankOf: (t: T) => number, cost: (a: number, b: number) => number, W: number): T[] {
+  return solve(items, rankOf, cost, W, 0);
+}
+
+/** budgetMs: time allowed for the improvement passes (0 = greedy only) */
+export function solve<T>(items: T[], rankOf: (t: T) => number, cost: (a: number, b: number) => number, W: number, budgetMs = 400): T[] {
   const n = items.length;
   if (n < 2) return [...items];
   const rk = [-1, ...items.map(rankOf)];
@@ -22,19 +28,33 @@ export function solve<T>(items: T[], rankOf: (t: T) => number, cost: (a: number,
     for (const i of left) if (rk[i] <= minR + W) { const c = cost(cur, i); if (c < bc) { bc = c; bi = i; } }
     path.push(bi); left.delete(bi); cur = bi;
   }
-  const len = (p: number[]) => { let t = 0, c = 0; for (const i of p) { t += cost(c, i); c = i; } return t; };
+  if (budgetMs <= 0) return path.map((i) => items[i - 1]);
+  // cost matrix once, so the improvement passes don't call cost() millions of times
+  const C: Float64Array[] = [];
+  for (let a = 0; a <= n; a++) { const r = new Float64Array(n + 1); for (let b = 0; b <= n; b++) r[b] = a === b ? 0 : cost(a, b); C.push(r); }
+  const len = (p: number[]) => { let t = 0, c = 0; for (let k = 0; k < p.length; k++) { t += C[c][p[k]]; c = p[k]; } return t; };
   const ok = (p: number[]) => feasible(p.map((i) => rk[i]), W);
+  const deadline = Date.now() + budgetMs;
   let best = len(path), imp = true, g = 0;
-  while (imp && g++ < 40) {
+  const q = new Array<number>(n);
+  outer: while (imp && g++ < 40) {
     imp = false;
-    for (let i = 0; i < n - 1; i++) for (let k = i + 1; k < n; k++) {
-      const q = path.slice(0, i).concat(path.slice(i, k + 1).reverse(), path.slice(k + 1));
-      const L = len(q); if (L < best - 1e-6 && ok(q)) { path = q; best = L; imp = true; }
+    for (let i = 0; i < n - 1; i++) {
+      if (Date.now() > deadline) break outer;
+      for (let k = i + 1; k < n; k++) {
+        for (let x = 0; x < n; x++) q[x] = x < i || x > k ? path[x] : path[k - (x - i)];
+        const L = len(q); if (L < best - 1e-6 && ok(q)) { path = q.slice(); best = L; imp = true; }
+      }
     }
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-      if (i === j) continue;
-      const q = path.slice(); const [x] = q.splice(i, 1); q.splice(j, 0, x);
-      const L = len(q); if (L < best - 1e-6 && ok(q)) { path = q; best = L; imp = true; }
+    for (let i = 0; i < n; i++) {
+      if (Date.now() > deadline) break outer;
+      for (let j = 0; j < n; j++) {
+        if (i === j) continue;
+        const v = path[i]; let w = 0;
+        for (let x = 0; x < n; x++) { if (x === i) continue; if (w === j) q[w++] = v; q[w++] = path[x]; }
+        if (w === j) q[w++] = v;
+        const L = len(q); if (L < best - 1e-6 && ok(q)) { path = q.slice(); best = L; imp = true; }
+      }
     }
   }
   return path.map((i) => items[i - 1]);

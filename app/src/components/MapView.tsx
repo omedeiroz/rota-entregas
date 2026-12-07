@@ -12,7 +12,7 @@ export type MapApi = { zoomTo: (p: LL) => void; fitStop: (id: string) => void };
 export function MapView({ order, start, visible, apiRef, onLocate }: { order: Order; start: LL | null; visible: boolean; apiRef: React.MutableRefObject<MapApi | null>; onLocate: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const mapR = useRef<RMap | null>(null), lineR = useRef<L.Polyline | null>(null), layerR = useRef<L.LayerGroup | null>(null);
-  const mk = useRef<Record<string, L.Marker>>({}), meM = useRef<L.Marker | null>(null);
+  const mk = useRef<Record<string, L.Marker>>({}), meM = useRef<L.Marker | null>(null), look = useRef<Record<string, string>>({});
   const [bearing, setBearing] = useState(0);
   const model = useStore((s) => s.model), st = useStore((s) => s.st), me = useStore((s) => s.me), ds = useStore((s) => s.ds);
   const showLine = useStore((s) => s.showLine), setSheet = useStore((s) => s.setSheet), sheet = useStore((s) => s.sheet);
@@ -21,7 +21,7 @@ export function MapView({ order, start, visible, apiRef, onLocate }: { order: Or
   useEffect(() => {
     const map = L.map(el.current!, { zoomControl: false, maxZoom: 21, zoomSnap: 0.25, rotate: true, touchRotate: true, shiftKeyRotate: true, rotateControl: false, bearing: 0 } as L.MapOptions) as RMap;
     map.setView([-21.761, -43.35], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 21, maxNativeZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 21, maxNativeZoom: 19, attribution: '© OpenStreetMap', updateWhenZooming: false, updateWhenIdle: true, keepBuffer: 1 }).addTo(map);
     lineR.current = L.polyline([], { color: '#ee4d2d', weight: 5, opacity: 0.75 });
     layerR.current = L.layerGroup().addTo(map);
     map.on('rotate', () => setBearing(map.getBearing()));
@@ -39,7 +39,7 @@ export function MapView({ order, start, visible, apiRef, onLocate }: { order: Or
   // one marker per address; tapping stacked markers opens a list to choose from
   useEffect(() => {
     const map = mapR.current!, layer = layerR.current!;
-    layer.clearLayers(); mk.current = {};
+    layer.clearLayers(); mk.current = {}; look.current = {};
     for (const s of model.stops) s.ads.forEach((a, ai) => {
       const key = s.id + '|' + ai;
       const m = L.marker([a.lat, a.lng]).addTo(layer);
@@ -80,8 +80,11 @@ export function MapView({ order, start, visible, apiRef, onLocate }: { order: Or
         const mate = !sel && selStop === s.id; // other addresses of the selected stop
         const cls = (d ? 'dn' : i === 0 ? 'nx1' : (i ?? 99) < 10 ? '' : 'far') + (sel ? ' sel' : mate ? ' mate' : '');
         const sz = sel ? 46 : d ? 24 : i === 0 ? 36 : 28;
-        m.setIcon(L.divIcon({ html: `<div class="pin ${cls} ${a.flag && !d ? 'warn' : ''}">${s.lab}</div>`, className: '', iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }));
-        m.setZIndexOffset(sel ? 5000 : mate ? 4000 : d ? -1000 : 1000 - (i || 0));
+        const html = `<div class="pin ${cls} ${a.flag && !d ? 'warn' : ''}">${s.lab}</div>`, z = sel ? 5000 : mate ? 4000 : d ? -1000 : 1000 - (i || 0);
+        if (look.current[key] === html + z) return; // unchanged: skip touching the DOM
+        look.current[key] = html + z;
+        m.setIcon(L.divIcon({ html, className: '', iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }));
+        m.setZIndexOffset(z);
       });
     }
   }, [order, model, st, sheet]);

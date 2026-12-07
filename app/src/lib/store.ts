@@ -3,7 +3,7 @@ import { ls, K } from './storage';
 import { buildStops, emptyState, stopDone, parseAddr, type Dataset, type GeoCache, type Model, type RouteState } from './model';
 import { recordHist } from './history';
 import { osrmTable, lookupAddress } from './net';
-import { solve } from './solver';
+import { solveAsync } from './solveAsync';
 import { dist, type LL } from './util';
 import { startPoint } from './order';
 
@@ -138,8 +138,11 @@ export const useStore = create<S>((set, get) => ({
     const pts: LL[] = [sp, ...list];
     if (!quiet) say('Calculando melhor rota pelas ruas…');
     try {
-      const D = await osrmTable(pts);
-      const seq = solve(list, (s) => model.rank.get(s.id) ?? 0, (a, b) => D[a][b] ?? dist(pts[a], pts[b]) * 120, get().win);
+      const raw = await osrmTable(pts);
+      const D = raw.map((r, a) => r.map((v, b) => v ?? dist(pts[a], pts[b]) * 120));
+      // items are list[0..n-1] = matrix rows 1..n; the worker gets the matrix with the start at 0
+      const ord = await solveAsync(list.map((s) => model.rank.get(s.id) ?? 0), D, get().win);
+      const seq = ord.map((i) => list[i]);
       const opt = (sp === pend[0] ? [pend[0]] : []).concat(seq).map((x) => x.id);
       get().setSt((st) => ({ ...st, opt }));
       if (!quiet) say('Rota otimizada pelas ruas.');
@@ -157,7 +160,8 @@ export const useStore = create<S>((set, get) => ({
     try { await get().optimize(true); if (why) get().say(why); } finally { set({ busy: false }); }
   },
   setMe: (p) => {
-    const { meRoute } = get();
+    const { meRoute, me } = get();
+    if (me && dist(me, p) < 0.008) return; // ignore GPS jitter under ~8 m
     // the order is recomputed only after a real move, not on every GPS tick
     set(!meRoute || dist(meRoute, p) > 0.08 ? { me: p, meRoute: p } : { me: p });
   },

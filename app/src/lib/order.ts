@@ -1,6 +1,6 @@
 import { dist, type LL } from './util';
 import { stopDone, type Model, type RouteState, type Stop } from './model';
-import { feasible, solve } from './solver';
+import { feasible, greedy } from './solver';
 
 export function startPoint(model: Model, st: RouteState, me: LL | null): LL | null {
   return me || (st.last ? model.SM.get(st.last) || null : null);
@@ -18,7 +18,7 @@ export function computeOrder(model: Model, st: RouteState, start: LL | null, win
       const s0 = start || pend[0];
       const list = start ? pend : pend.slice(1);
       const pts: LL[] = [s0, ...list];
-      const seq = solve(list, rk, (a, b) => dist(pts[a], pts[b]), win);
+      const seq = greedy(list, rk, (a, b) => dist(pts[a], pts[b]), win);
       pend = start ? seq : [pend[0], ...seq];
     }
   }
