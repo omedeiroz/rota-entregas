@@ -20,7 +20,7 @@ export function StopSheet({ order, start, onZoom }: { order: Order; start: LL | 
       <div className={'sc' + (shown ? ' on' : '')} role="dialog">
         <button className="scx" aria-label="Fechar" onClick={() => setSheet(null)}>✕</button>
         {sheet.kind === 'stop' ? <StopBody id={sheet.id} ai={sheet.ai} order={order} start={start} />
-          : <PickBody keys={sheet.keys} at={sheet.at} order={order} onZoom={onZoom} />}
+          : sheet.kind === 'pick' ? <PickBody keys={sheet.keys} at={sheet.at} order={order} onZoom={onZoom} /> : <WhatsAppBody />}
       </div>
     </>
   );
@@ -112,6 +112,24 @@ function PickBody({ keys, at, order, onZoom }: { keys: string[]; at: LL; order: 
         })}
       </div>
       <button className="wide" onClick={() => { setSheet(null); onZoom(at); }}>Aproximar o mapa aqui</button>
+    </div>
+  );
+}
+
+const WA_INTENT = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.whatsapp;S.browser_fallback_url=https%3A%2F%2Fweb.whatsapp.com;end';
+function WhatsAppBody() {
+  return (
+    <div className="pp">
+      <div className="pph"><div><b>Pegar a planilha do WhatsApp</b><small>Um navegador não consegue ler as conversas do WhatsApp sozinho, então a planilha vem por compartilhamento.</small></div></div>
+      <ol className="steps">
+        <li>Toque em <b>Abrir o WhatsApp</b> aqui embaixo.</li>
+        <li>Na conversa, <b>segure a planilha</b> até ela ficar marcada.</li>
+        <li>Toque em <b>Compartilhar</b> (a setinha no topo).</li>
+        <li>Escolha <b>Rota</b>. O app volta com a planilha carregada.</li>
+      </ol>
+      <a className="b p wide" href={WA_INTENT}>Abrir o WhatsApp</a>
+      <p className="k" style={{ margin: '14px 0 6px' }}>Se a planilha já foi baixada no WhatsApp, dá também pelo seletor de arquivos: ☰ → armazenamento interno → Android → media → com.whatsapp → WhatsApp → Media → <b>WhatsApp Documents</b>.</p>
+      <button className="ghost wide" onClick={() => { useStore.getState().setSheet(null); document.getElementById('file')?.click(); }}>Escolher arquivo</button>
     </div>
   );
 }

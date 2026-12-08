@@ -8,7 +8,7 @@ import { dist, type LL } from './util';
 import { startPoint } from './order';
 
 export type Tab = 'map' | 'list' | 'hist' | 'set';
-export type Sheet = { kind: 'stop'; id: string; ai?: number } | { kind: 'pick'; keys: string[]; at: LL } | null;
+export type Sheet = { kind: 'stop'; id: string; ai?: number } | { kind: 'pick'; keys: string[]; at: LL } | { kind: 'wa' } | null;
 type Toast = { text: string; undo?: () => void; id: number } | null;
 
 const EMPTY: Dataset = { name: 'nenhuma', rows: [] };

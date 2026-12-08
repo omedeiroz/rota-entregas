@@ -30,7 +30,8 @@ export function EmptyLoad() {
     <div className="empty" style={{ flex: 1 }}>
       <h2>Carregue a planilha do dia</h2>
       <p className="k">Escolha o arquivo .xlsx que a Shopee manda. Os endereços ficam só neste celular.</p>
-      <button className="p wide" onClick={() => document.getElementById('file')?.click()}>Escolher planilha</button>
+      <button className="p wide" onClick={() => useStore.getState().setSheet({ kind: 'wa' })}>Pegar do WhatsApp</button>
+      <button className="ghost wide" onClick={() => document.getElementById('file')?.click()}>Escolher arquivo</button>
     </div>
   );
 }

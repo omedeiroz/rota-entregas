@@ -133,3 +133,5 @@ button.dayc{display:block;width:100%;text-align:left;border:0;font-weight:400;co
 .pin.mate{background:#1a73e8;color:#fff;border-color:#fff;box-shadow:0 0 0 3px rgba(26,115,232,.3)}
 @keyframes selpulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pin.sel::after{animation:none}}
+
+.steps{margin:12px 0 14px;padding-left:22px;font-size:16px;line-height:1.45}.steps li{margin-bottom:6px}
